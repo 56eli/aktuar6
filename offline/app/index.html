@@ -307,6 +307,8 @@ const ausgabe = (m) => {
 };
 
 // ---- Ausführen ----
+// Letzte Zeile jedes Laufs: danach ist alle Ausgabe des Laufs gelesen.
+const ENDE = '\u0001ende\u0001';
 // Das Skript läuft Ausdruck für Ausdruck wie source(echo = TRUE), damit ein Fehler seine Zeile kennt.
 const LAUF = `local({
   unlink("ergebnis", recursive = TRUE); dir.create("ergebnis")
@@ -334,12 +336,12 @@ const LAUF = `local({
     }
   }
   f <- list.files("ergebnis")
-  list(fehler = fehler, zeile = as.integer(zeile), cpp = sicrcpp:::.sicr_engine_stats$cpp - c0,
+  erg <- list(fehler = fehler, zeile = as.integer(zeile), cpp = sicrcpp:::.sicr_engine_stats$cpp - c0,
     dateien = f, groessen = as.numeric(file.size(file.path("ergebnis", f))))
+  cat("${ENDE}\\n")
+  erg
 })`;
 
-// Letzte Zeile jedes Laufs: danach ist alle Ausgabe des Laufs gelesen.
-const ENDE = '\u0001ende\u0001';
 let laeuft = false;
 async function ausfuehren(code) {
   if (laeuft || $('los').disabled) return false;
@@ -357,7 +359,7 @@ async function ausfuehren(code) {
   try {
     await webR.FS.writeFile(`${HOME}/.skript.R`, new TextEncoder().encode(code));
     // captureStreams: false, damit Ausgabe und Fortschritt sofort erscheinen; Grafiken werden weiter gesammelt.
-    const res = await shelter.captureR(LAUF + `\ncat("${ENDE}\\n")`, { captureStreams: false, captureConditions: false,
+    const res = await shelter.captureR(LAUF, { captureStreams: false, captureConditions: false,
       captureGraphics: { width: 800, height: 500 } });
     const dauer = performance.now() - t0;
     window.__fortschritt.ende_ms = performance.now();
