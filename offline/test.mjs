@@ -2,7 +2,8 @@
 // Startet <ordner>/start.R mit Rscript, öffnet die Seite mit ?auto=1 in Chromium, bricht jede Anfrage ab, die
 // nicht an 127.0.0.1 geht (= offline), wartet auf DONE/ERROR und legt die Ergebnisdateien im Ausgabeordner ab.
 // Exit 1, wenn die Seite nicht mit DONE endet, der C++-Kern nicht lief, eine Anfrage nach außen ging, der Editor
-// fehlt, der sicr()-Fortschritt nicht bis n/n ankam oder die Laufzeit nicht als m:ss.mmm dasteht.
+// fehlt, der sicr()-Fortschritt nicht bis n/n ankam, die Laufzeit nicht als m:ss.mmm dasteht oder ein Fehler im
+// Skript (mit Strg+Enter gestartet) nicht mit Zeile und auf Deutsch gemeldet wird.
 // PW_MODULE: Ordner mit node_modules (Standard: global), PW_PAKET: playwright oder playwright-core,
 // PW_CHANNEL: z. B. chrome (Browser des CI-Rechners).
 import { spawn } from 'node:child_process'; import fs from 'node:fs'; import path from 'node:path';
@@ -46,7 +47,14 @@ try {
   const zeit = (text.match(/Fertig in (\d+:\d\d\.\d{3})/) || [])[1];
   console.log('editor:', editor, '| laufzeit:', zeit, '| fortschritt:', f.meldungen, 'meldungen, letzte', f.letzte,
     `, erste ${f.erste_ms == null ? '-' : ((f.ende_ms - f.erste_ms) / 1000).toFixed(2)} s vor Laufende`);
-  ok = /\nDONE\n$/.test(text) && cpp > 0 && aussen.length === 0 && 'sim_result.rds' in dateien
+  // Fehlerpfad, gestartet mit Strg+Enter: Fehler mit Zeile auf Deutsch, Zeile im Editor markiert.
+  await p.evaluate(() => document.querySelector('.CodeMirror').CodeMirror.setValue('x <- 1\nprint(gibtsnicht)\n'));
+  await p.keyboard.press('Control+Enter');
+  await p.waitForFunction(() => document.getElementById('status').className === 'fehler', null, { timeout: 120000 });
+  const fehler = (await p.textContent('#out')).includes('Fehler in Zeile 2: Das Objekt „gibtsnicht“ gibt es nicht')
+    && await p.evaluate(() => !!document.querySelector('.zeile-fehler'));
+  console.log('fehlerpfad:', fehler, '|', (await p.textContent('#status')));
+  ok = fehler && /\nDONE\n$/.test(text) && cpp > 0 && aussen.length === 0 && 'sim_result.rds' in dateien
     && editor && !!zeit && f.meldungen > 0 && /^(\d+)\/\1$/.test(f.letzte || '');
 } finally { await b.close(); r.kill(); }
 process.exit(ok ? 0 : 1);
