@@ -10,7 +10,7 @@ keinen Internetzugang. Ihre Daten bleiben auf Ihrem Rechner.
 ## 1. Herunterladen
 
 [**sicrcpp-offline.zip herunterladen**](https://github.com/56eli/aktuar6/releases/download/offline/sicrcpp-offline.zip)
-(etwa 90 MB).
+(etwa 80 MB).
 
 Die Datei mit einem Rechtsklick → „Alle extrahieren …“ entpacken, zum Beispiel nach `Dokumente\sicrcpp-offline`.
 Wichtig: wirklich entpacken, nicht nur im Zip-Fenster öffnen.
