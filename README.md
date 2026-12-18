@@ -21,7 +21,7 @@ Wichtig: wirklich entpacken, nicht nur im Zip-Fenster öffnen.
 2. „File“ → „Open File …“ → im entpackten Ordner die Datei **`start.R`** öffnen.
 3. Oben rechts über dem Skript auf **„Source“** klicken.
 
-Ihr Browser öffnet die Seite „sicrcpp offline“. Nach einigen Sekunden steht dort „Bereit.“
+Ihr Browser öffnet die Seite „sicrcpp offline“. Nach einigen Sekunden steht oben rechts „Bereit“.
 
 Ohne RStudio geht es auch in der R-Konsole (Pfad anpassen, mit `/` statt `\`):
 
@@ -35,13 +35,18 @@ Die Seite funktioniert, solange R geöffnet ist. Zum Beenden einfach R bzw. RStu
 
 Die Seite hat vier Teile:
 
-1. **Dateien:** Ihre Eingabedateien (z. B. CSV oder Excel) hochladen. Sie liegen danach im Ordner `daten/`.
+1. **Dateien:** Ihre Eingabedateien (z. B. CSV oder Excel) auf die Seite ziehen oder auswählen. Sie liegen
+   danach im Ordner `daten/`; mit × entfernen Sie eine Datei wieder.
 2. **R-Skript:** Hier steht ein Beispiel, das mit den mitgelieferten Beispieldaten rechnet. Sie können es
    ändern oder ein eigenes Skript hineinkopieren. Ihre Änderungen bleiben im Browser gespeichert;
-   „Beispiel laden“ holt das Beispiel zurück.
-3. **Ausführen:** startet die Rechnung. Darunter erscheint die Ausgabe wie in der R-Konsole.
+   „Beispiel laden“ holt das Beispiel zurück. **Ausführen** (oder Strg+Enter) startet die Rechnung.
+3. **Ausgabe:** wie in der R-Konsole. Während `sicr()` rechnet, zeigt ein Balken den Fortschritt (mit
+   `progress = TRUE`, der Voreinstellung). Am Ende steht die Laufzeit, z. B. „Fertig in 0:03.612“
+   (Minuten:Sekunden.Millisekunden). Bei einem Fehler steht dort die Zeile des Skripts, und sie ist im Skript rot
+   markiert.
 4. **Ergebnisse:** Alles, was Ihr Skript in den Ordner `ergebnis/` schreibt, können Sie hier herunterladen –
-   das Beispiel erzeugt `sicr_beispiel.xlsx`.
+   das Beispiel erzeugt `sicr_beispiel.xlsx` und `sim_result.rds`. „Alle herunterladen“ gibt alles als eine
+   Zip-Datei.
 
 Eigene Daten lesen und Ergebnisse speichern, zum Beispiel:
 
@@ -69,7 +74,7 @@ openxlsx2::wb_save(wb, "ergebnis/ergebnis.xlsx")
 |---|---|
 | „app/index.html fehlt neben start.R“ | Den Ordner vollständig entpacken und `start.R` aus dem entpackten Ordner öffnen. |
 | Der Browser öffnet sich nicht | Die Adresse aus der R-Konsole (`http://127.0.0.1:…`) in den Browser kopieren. |
-| Seite bleibt bei „webR wird geladen …“ | Aktuellen Edge, Chrome oder Firefox verwenden; Seite neu laden. |
+| Seite bleibt bei „Start 1/3 …“ oder „Start 2/3 …“ | Aktuellen Edge, Chrome oder Firefox verwenden; Seite neu laden. |
 | „Diese Seite ist nicht erreichbar“ | R wurde geschlossen: `start.R` erneut ausführen. |
 
 ## Für Entwickler
