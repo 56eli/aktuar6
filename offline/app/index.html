@@ -65,7 +65,7 @@ try {
   $('los').disabled = false; $('hochladen').disabled = false;
 } catch (e) {
   $('status').textContent = 'webR konnte nicht starten.'; $('status').className = 'fehler';
-  log('ERROR ' + e, 'fehler');
+  log(String(e), 'fehler'); log('ERROR');
   throw e;
 }
 
