@@ -47,6 +47,12 @@ try {
   const zeit = (text.match(/Fertig in (\d+:\d\d\.\d{3})/) || [])[1];
   console.log('editor:', editor, '| laufzeit:', zeit, '| fortschritt:', f.meldungen, 'meldungen, letzte', f.letzte,
     `, erste ${f.erste_ms == null ? '-' : ((f.ende_ms - f.erste_ms) / 1000).toFixed(2)} s vor Laufende`);
+  // Bildschirmfotos nach dem Lauf, hell und dunkel, zum Ansehen im Artefakt.
+  await p.setViewportSize({ width: 1440, height: 1000 });
+  await p.screenshot({ path: path.join(ausgabe, 'seite-hell.png'), fullPage: true });
+  await p.emulateMedia({ colorScheme: 'dark' });
+  await p.screenshot({ path: path.join(ausgabe, 'seite-dunkel.png'), fullPage: true });
+  await p.emulateMedia({ colorScheme: 'light' });
   // Fehlerpfad, gestartet mit Strg+Enter: Fehler mit Zeile auf Deutsch, Zeile im Editor markiert.
   await p.evaluate(() => document.querySelector('.CodeMirror').CodeMirror.setValue('x <- 1\nprint(gibtsnicht)\n'));
   await p.keyboard.press('Control+Enter');

@@ -87,6 +87,12 @@ jobs:
           PW_MODULE=/tmp/pw/node_modules/ PW_PAKET=playwright-core PW_CHANNEL=chrome \
             node aktuar6/offline/test.mjs sicrcpp-offline test-aus
           Rscript aktuar6/offline/vergleich.R test-aus
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bildschirmfotos
+          path: test-aus/*.png
+          if-no-files-found: ignore
       - name: Zip
         run: |
           zip -qr sicrcpp-offline.zip sicrcpp-offline
