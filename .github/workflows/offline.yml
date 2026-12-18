@@ -13,7 +13,7 @@ permissions:
 
 env:
   # Stand des Pakets in 56eli/aktuar5; neuer Stand = diese Zeile ändern.
-  AKTUAR5: d9cc7f76dac14518fb1b92ae27c1488272ef5114
+  AKTUAR5: 4ad554d61238f0f9ac2f12aa963b889ddc30667c
   # webR-Version für wasm-Paket und Laufzeit, denn beide müssen zusammenpassen.
   WEBR: v0.6.1
 
