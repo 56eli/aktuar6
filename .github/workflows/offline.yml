@@ -16,6 +16,8 @@ env:
   AKTUAR5: 4ad554d61238f0f9ac2f12aa963b889ddc30667c
   # webR-Version für wasm-Paket und Laufzeit, denn beide müssen zusammenpassen.
   WEBR: v0.6.1
+  # Editor der Seite (CodeMirror 5, MIT), aus npm in app/cm/.
+  CODEMIRROR: 5.65.18
 
 jobs:
   wasm:
@@ -75,7 +77,10 @@ jobs:
           cp aktuar6/offline/start.R "$o/"
           cp aktuar6/README.md "$o/ANLEITUNG.md"
           cp aktuar6/offline/app/index.html aktuar6/offline/app/beispiel.R "$o/app/"
-          echo "sicrcpp aus 56eli/aktuar5 $AKTUAR5, webR $WEBR, gebaut $(date -u +%FT%TZ) aus 56eli/aktuar6 $GITHUB_SHA" > "$o/VERSION.txt"
+          npm pack --silent "codemirror@$CODEMIRROR" --pack-destination /tmp > /dev/null
+          mkdir -p /tmp/cm "$o/app/cm" && tar -xzf "/tmp/codemirror-$CODEMIRROR.tgz" -C /tmp/cm
+          cp /tmp/cm/package/{lib/codemirror.js,lib/codemirror.css,mode/r/r.js,addon/edit/matchbrackets.js,LICENSE} "$o/app/cm/"
+          echo "sicrcpp aus 56eli/aktuar5 $AKTUAR5, webR $WEBR, CodeMirror $CODEMIRROR, gebaut $(date -u +%FT%TZ) aus 56eli/aktuar6 $GITHUB_SHA" > "$o/VERSION.txt"
       - name: Offline testen
         run: |
           npm install --silent --prefix /tmp/pw playwright-core
