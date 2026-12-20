@@ -1,5 +1,11 @@
 # sicrcpp offline – Anleitung
 
+> **Archiviert am 2026-12-20, in [aktuar4](https://github.com/56eli/aktuar4) aufgegangen.** Das Offline-Zip kommt
+> jetzt aus aktuar4, neuer, mit Anleitung im Zip (`LIESMICH.txt`):
+> [sicrcpp-offline.zip](https://56eli.github.io/aktuar4/offline/sicrcpp-offline.zip), dieselbe Seite als
+> [Rechner](https://56eli.github.io/aktuar4/rechner/). Übersicht:
+> [Projektkarte](https://github.com/56eli/aktuar4/blob/main/doku/PROJEKTKARTE.md).
+
 Mit diesem Paket rechnen Sie `sicrcpp` (aus [aktuar5](https://github.com/56eli/aktuar5)) auch dort, wo Windows das
 Installieren nicht erlaubt – zum Beispiel bei der Meldung „Eine Anwendungssteuerungsrichtlinie hat diese Datei
 blockiert“.
