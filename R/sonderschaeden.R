@@ -29,6 +29,7 @@ max_eta <- function(rho) rho / sqrt(1 - rho^2)
 #' @param reserves Reserven der obersten Klasse (Pool).
 #' @returns Grenze; Inf, wenn keine Beobachtung sie erreicht.
 fixpoint_limit <- function(reserves, rho) {
+   if (anyNA(reserves)) stop("reserves must not contain NA")
    r <- sort(reserves)
    hit <- which(r * (1 - rho) >= cumsum(r) / seq_along(r))
    if (length(hit) == 0) Inf else r[hit[1]]
@@ -56,8 +57,36 @@ implied_tolerance <- function(extended_claims_data, years_for_pools) {
 special_p_values <- function(r, pool, lower) {
    n <- length(pool)
    if (n == 0) return(c(rank = 1, pareto = 1))
-   c(rank = (1 + sum(pool >= r)) / (n + 1),
-     pareto = (1 + log(r / lower) / sum(log(pool / lower)))^(-n))
+   # Liegen alle Vergleichswerte auf der Untergrenze, ist die Summe 0
+   ratio <- if (r <= lower) 0 else log(r / lower) / sum(log(pool / lower))
+   c(rank = (1 + sum(pool >= r)) / (n + 1), pareto = (1 + ratio)^(-n))
+}
+
+
+#' Dünne Pools einer Reserveklasse mit Zeilen benachbarter Entwicklungsjahre auffüllen
+#'
+#' Ein leerer Pool bedeutet in sicr "Zahlung 0". Hat die Klasse in einem Jahr weniger als `min_rows` Zeilen, werden die
+#' Zeilen der nächstgelegenen Jahre dazukopiert, bis `min_rows` erreicht ist. Tail-Zeilen zählen als Jahr `start_of_tail`.
+#' @returns extended_claims_data mit zusätzlichen Zeilen, nur für generate_pools() gedacht.
+fill_thin_pools <- function(extended_claims_data, class, years_for_pools, start_of_tail, end_of_tail, min_rows = 5) {
+   rows <- .pool_rows(extended_claims_data, years_for_pools, end_of_tail)
+   rows <- rows[rows$Entry_reserve_class == class, ]
+   if (nrow(rows) == 0) return(extended_claims_data)
+   # Zahlungen im Tail auf das Niveau von start_of_tail bringen, wie generate_pools()
+   d <- pmin(rows$Dev_year_since_large, start_of_tail)
+   tail <- pmin(1, (end_of_tail - rows$Dev_year_since_large + 1) / (end_of_tail - start_of_tail + 1))
+   rows$Ind_cl_payment_cal <- rows$Ind_cl_payment_cal / tail
+   extra <- lapply(2:start_of_tail, function(year) {
+      distance <- abs(d - year)
+      if (sum(distance == 0) >= min_rows) return(NULL)
+      radius <- sort(distance)[min(min_rows, length(distance))]
+      new <- rows[distance > 0 & distance <= radius, ]
+      if (nrow(new) > 0) new$Dev_year_since_large <- year
+      new
+   })
+   result <- rbind(extended_claims_data, do.call(rbind, extra))
+   for (a in c("threshold", "index_year", "reserve_classes")) attr(result, a) <- attr(extended_claims_data, a)
+   result
 }
 
 
@@ -70,7 +99,7 @@ special_p_values <- function(r, pool, lower) {
 #' Erwartete künftige Schadenzahlungen je Entwicklungsjahr für einen Schaden der obersten Klasse
 #'
 #' Rechnet die Markov-Kette von sicr() aus, statt sie zu simulieren, für viele Gewichtungen der Poolzeilen zugleich
-#' (Bootstrap, Weglassen einzelner Schäden). Ohne Renten.
+#' (Bootstrap, Weglassen einzelner Schäden). Ohne Renten und ohne die Outlier-Limits von generate_pools().
 #'
 #' @param rows Poolzeilen, `w` Matrix der Zeilengewichte (eine Spalte je Gewichtung).
 #' @param inflation konstanter künftiger Index (Index_gross).
@@ -121,20 +150,26 @@ top_class_value <- function(rows, w, n_classes, start_of_tail, end_of_tail, infl
 #' @param rho relativer Fehler der Einzeleinschätzung. Ohne Erfahrungswerte: siehe implied_tolerance().
 #' @param gamma Elastizität des Best Estimates zur Reserve.
 #' @param window Vergleichsschäden stammen aus den Entwicklungsjahren d - window bis d + window.
-#' @param inflation konstanter künftiger Index (index_gross_future), nur für Reserve2BE_percentage.
-#' @param n_boot Zahl der Bootstrap-Ziehungen (ganze Schäden) für eta.
+#' @param inflation konstanter künftiger Index (index_gross_future). Wirkt auf die Reserve2BE-Spalten und auf Eta, damit
+#'   auch auf Limit, Reason und Weight.
+#' @param expert_quota benannter Vektor (Claim_id) mit der Quote Best Estimate / Reserve aus der Einzeleinschätzung,
+#'   nur für Reserve2BE_blend.
+#' @param n_boot Zahl der Bootstrap-Ziehungen (ganze Schäden) für eta, mindestens 2.
 #'
 #' Verglichen wird jeder Schaden nur mit *anderen* Schäden, weil seine eigene Vergangenheit sonst selbst im Pool liegt.
 #'
 #' @returns data.frame, eine Zeile je Schaden der obersten Klasse, größte Überschreitung zuerst:
 #'   Dev_year (erstes zu simulierendes Jahr), Reserve, Pool_mean, Pool_claims, Own_rows (eigene Zeilen im Vergleichspool),
-#'   Eta, Limit, Ratio (Reserve / Limit), Reason ("size", "thin pool" oder ""), P_rank, P_pareto,
+#'   Eta, Limit, Ratio (Reserve / Limit), Thin (Pool trägt nicht, Satz 1b; Limit ist dann m / (1 - rho)),
+#'   Reason ("size", "thin pool" oder ""), P_rank, P_pareto,
 #'   Weight (Glaubwürdigkeit Z der Einzeleinschätzung, Satz 3),
-#'   Reserve2BE_pool (Pool-Best-Estimate / Reserve), Reserve2BE_scaled (Verhältnis der Vergleichsschäden),
-#'   Reserve2BE_blend (Mischung mit Gewicht Z).
+#'   Reserve2BE_pool (Pool-Best-Estimate ohne die eigenen Zeilen / Reserve), Reserve2BE_scaled (Quote der Vergleichsschäden,
+#'   ein Vergleichswert aus demselben Pool, keine unabhängige Einschätzung),
+#'   Reserve2BE_blend (Z * expert_quota + (1 - Z) * Reserve2BE_pool; NA ohne expert_quota).
 find_special_claims <- function(extended_claims_data, first_orig_year, last_orig_year, years_for_pools,
                                 start_of_tail, end_of_tail, rho = 0.3, gamma = 1, window = 2,
-                                inflation = 0, n_boot = 200, seed = 1) {
+                                inflation = 0, expert_quota = NULL, n_boot = 200, seed = 1) {
+   if (n_boot < 2) stop("n_boot must be at least 2")
    classes <- attr(extended_claims_data, "reserve_classes")
    if (is.null(classes)) stop("extended_claims_data must come from prepare_data()")
    top <- length(classes)
@@ -182,11 +217,11 @@ find_special_claims <- function(extended_claims_data, first_orig_year, last_orig
       z <- if (is.finite(pool_error)) pool_error / (pool_error + (rho * x)^2) else 1
       p <- special_p_values(r, per_claim, classes[top])
       data.frame(Claim_id = id, Dev_year = dev, Reserve = r, Pool_mean = m, Pool_claims = length(per_claim),
-                 Own_rows = nrow(near) - nrow(others), Eta = eta, Limit = limit, Ratio = r / limit,
+                 Own_rows = nrow(near) - nrow(others), Eta = eta, Limit = limit, Ratio = r / limit, Thin = thin,
                  Reason = if (!is.na(limit) && r > limit) "size" else if (thin) "thin pool" else "",
                  P_rank = p[["rank"]], P_pareto = p[["pareto"]], Weight = z,
                  Reserve2BE_pool = v / r, Reserve2BE_scaled = v * x / r,
-                 Reserve2BE_blend = v * (z * x + 1 - z) / r)
+                 Reserve2BE_blend = z * (if (id %in% names(expert_quota)) expert_quota[[id]] else NA) + (1 - z) * v / r)
    })
    result <- do.call(rbind, result)
    result <- result[order(-result$Ratio), ]

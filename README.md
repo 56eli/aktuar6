@@ -3,14 +3,15 @@
 Theoretische Ergänzung zu [sicr](https://github.com/dskowasch/sicr) 1.1.1: Wie findet man Sonderschäden sinnvoll, statt sie im
 Plot auszusuchen?
 
-**Zum Lesen: [paper/sonderschaeden.pdf](paper/sonderschaeden.pdf)** (10 Seiten, Empfehlung auf Seite 1)
+**Zum Lesen: [paper/sonderschaeden.pdf](paper/sonderschaeden.pdf)** (11 Seiten, Empfehlung auf Seite 1)
 
 ## Ergebnis in Kürze
 
 - Ein Schaden ist Sonderschaden, sobald der Pool ihn schlechter schätzt als eine Einzeleinschätzung. Hat diese einen relativen Fehler
   `rho`, liegt die Grenze bei **mittlere Poolreserve / (1 − rho)**, bei `rho` = 30 % also beim 1,43-Fachen.
 - Auf den Beispieldaten findet die Regel alle fünf Sonderschäden der Vignette und einen Grenzfall.
-- Die Grenze muss auch für den Pool gelten, sonst zählen große Schäden doppelt.
+- Pool und Bestand müssen zusammenpassen, sonst zählen große Schäden doppelt. Dafür gibt es eine zweite Grenze (`fixpoint_limit()`). In den
+  Beispieldaten ist dieser Effekt klein.
 - `Reserve2BE_percentage` bewegt den Best Estimate stärker als die genaue Lage der Grenze.
 
 `rho` ist eine Annahme. 0,3 ist ein begründeter Startwert, keine Messung.
@@ -28,7 +29,7 @@ kandidaten[kandidaten$Reason != "", ]
 ```
 
 `Reason` ist `size` (Reserve über der Grenze) oder `thin pool` (zu wenige Vergleichsschäden, einzeln prüfen). `fixpoint_limit()` gibt die
-Grenze, die man als zusätzliche oberste Reserveklasse einträgt; `implied_tolerance()` hilft bei der Wahl von `rho`.
+Grenze, die man als zusätzliche oberste Reserveklasse einträgt, `fill_thin_pools()` füllt deren dünne Pools auf; `implied_tolerance()` hilft bei der Wahl von `rho`.
 
 ## Nachrechnen
 

@@ -17,28 +17,28 @@ Sonderschäden einzeln geschätzt; heute wählt man sie in einem Plot aus. Wir l
 Sonderschaden, sobald der Pool ihn schlechter schätzt als die Einzeleinschätzung. Hat diese einen relativen Fehler $\rho$, liegt
 die Grenze beim $1/(1-\rho)$-Fachen der mittleren Poolreserve, bei $\rho=30\,\%$ also beim 1,43-Fachen.
 Auf den Beispieldaten von sicr findet die Regel ohne Blick auf den Plot alle fünf Sonderschäden der Vignette und einen
-Grenzfall. Zwei weitere Ergebnisse sind praktisch wichtiger als die genaue Lage der Grenze: Sie muss auch für den Pool
-gelten, sonst werden die übrigen Schäden überschätzt, und die Quote \texttt{Reserve2BE\_percentage} sollte zum Pool passen.
+Grenzfall. Nimmt man große Schäden aus dem Bestand, muss auch der Pool dazu passen, sonst werden die übrigen Schäden überschätzt; dafür
+leiten wir eine zweite Grenze her. Auf den Beispieldaten bewegt die Quote \texttt{Reserve2BE\_percentage} den Best Estimate allerdings stärker als
+die genaue Lage der Grenze.
 \end{abstract}
 
 \section{Empfehlung in Kürze}
 \begin{enumerate}\setlength{\itemsep}{.1em}
-\item \textbf{Vergleichen ohne eigene Vergangenheit.} Jeden Schaden der obersten Reserveklasse nur mit \emph{anderen} Schäden ähnlicher
-  Entwicklungsjahre vergleichen (Abschnitt~\ref{sec:masking}).
 \item \textbf{Fehler $\rho$ der Einzeleinschätzung festlegen}, am besten aus früheren Sonderschäden. Ohne Erfahrungswerte
   ist $\rho=0,3$ ein Startwert, der zu den Reserveklassen der Vignette passt (Abschnitt~\ref{sec:rho}).
-\item \textbf{Kandidaten bestimmen:} Reserve über $m/(1-\rho)$, wobei $m$ die mittlere Reserve der Vergleichsschäden ist (Satz~\ref{s1}).
-  Trägt der Pool nicht, weil er zu klein ist, einzeln prüfen.
-\item \textbf{Pool und Bestand gleich behandeln:} Die Grenze aus Satz~\ref{s2} als zusätzliche oberste Reserveklasse eintragen und die
-  aktuellen Schäden darüber als Sonderschäden führen.
-\item \textbf{Quote prüfen.} \texttt{Reserve2BE\_percentage} mit der Quote vergleichen, die der Pool für normale Schäden ergibt; beide
-  Schätzungen nach Satz~\ref{s3} mischen, wenn ein Schaden nahe der Grenze liegt.
+\item \textbf{Führende Regel: Satz~\ref{s2}.} Das ist die kleinste Poolreserve, deren $(1-\rho)$-Faches mindestens so groß ist wie das Mittel aller Reserven bis dorthin.
+  Diese Grenze als zusätzliche oberste Reserveklasse eintragen und die aktuellen Schäden darüber als Sonderschäden führen. Dünne Pools der neuen Klasse
+  vorher auffüllen (Abschnitt~\ref{sec:wirkung}).
+\item \textbf{Kontrolle je Entwicklungsjahr: Satz~\ref{s1}.} Soll der Pool unverändert bleiben, gilt stattdessen das $1/(1-\rho)$-Fache der mittleren Reserve ähnlicher
+  Schäden, bei kleinen Pools etwas weniger. Der Satz zeigt auch, wo der Pool zu klein ist und man einzeln prüfen sollte.
+\item \textbf{Quote prüfen.} \texttt{Reserve2BE\_percentage} mit der Quote vergleichen, die der Pool für normale Schäden ergibt. Liegt ein Schaden nahe der Grenze, die
+  Einschätzung der Schadenabteilung nach Satz~\ref{s3} mit dem Pool mischen.
 \end{enumerate}
 Statistische Ausreißertests eignen sich als zusätzlicher Hinweis, nicht als Grenze (Abschnitt~\ref{sec:tests}). Schäden
 \emph{anderer Art} erkennt keines der Verfahren; dafür bleibt das Gespräch mit der Schadenabteilung nötig.
 
 \section{Das Problem}\label{sec:problem}
-sicr zieht für jeden Schaden Jahr für Jahr eine Zeile aus dem Pool seines Entwicklungsjahrs $d$ und seiner Reserveklasse~$k$: eine
+sicr beruht auf Murphy und McLennan (2006), arbeitet aber mit Zahlungen statt Entwicklungsfaktoren: Es zieht für jeden Schaden Jahr für Jahr eine Zeile aus dem Pool seines Entwicklungsjahrs $d$ und seiner Reserveklasse~$k$: eine
 \emph{absolute} Zahlung und die nächste Reserveklasse. Der Best Estimate hängt damit nur von $(k,d)$ ab, nicht
 von der Höhe der Reserve. Mit der mittleren Zahlung $\mu_{k,d}$ und den Übergangsquoten $p_{kj,d}$ der Pools ist er
 \begin{equation}
@@ -57,14 +57,19 @@ Nur dann braucht man Sonderschäden wegen ihrer Größe. Wir beschreiben den wah
 \begin{equation} g(R)=V\,(R/m)^\gamma,\qquad m=\bigl(\E R^\gamma\bigr)^{1/\gamma},\label{eq:g}\end{equation}
 sodass der Pool im Mittel stimmt. $\gamma=1$ heißt proportional, $\gamma=0$ heißt, die Reservehöhe ist innerhalb der Klasse egal. Auf den Beispieldaten
 ergibt eine Quasi-Poisson-Regression der Jahreszahlung auf die Eingangsreserve $\hat\gamma=0,79$ (95\,\%-Intervall 0,49 bis 1,05, Bootstrap über
-ganze Schäden). Die Reservehöhe zählt also deutlich, und $\gamma=1$ ist mit den Daten vereinbar. Wir rechnen im Folgenden mit $\gamma=1$, was auch
+ganze Schäden). Das misst nur die Zahlung eines Jahres, nicht den ganzen Best Estimate, und negative Zahlungen sind auf 0 gesetzt. Die Reservehöhe zählt also deutlich, und $\gamma=1$ ist mit den Daten vereinbar. Wir rechnen im Folgenden mit $\gamma=1$, was auch
 \texttt{Reserve2BE\_percentage} voraussetzt.
 
 \subsection{Der heutige Plot verdeckt einen Teil des Problems}\label{sec:masking}
-Der Plot vergleicht aktuelle Reserven mit den Eingangsreserven im Pool. Darin liegt aber auch die Vergangenheit der aktuellen Schäden selbst.
-Von den 144 Poolzeilen der obersten Klasse stammen 40 von den fünf Sonderschäden der Vignette, und die neun größten Zeilen gehören alle ihnen
-(offene Kreise in Abbildung~\ref{fig:plot}). Ein Schaden, der seit Jahren hoch reserviert ist, liefert so seine eigenen Vergleichswerte und wirkt normaler,
-als er ist. Außerdem sind die Zeilen eines Schadens voneinander abhängig: Die 144 Zeilen stammen nur aus 38 Schäden.
+Der Plot vergleicht aktuelle Reserven mit den Eingangsreserven im Pool. Von den 144 Poolzeilen der obersten Klasse stammen 40 von den fünf Sonderschäden der
+Vignette, und die neun größten Zeilen gehören alle ihnen (offene Kreise in Abbildung~\ref{fig:plot}). Daraus folgt zweierlei:
+\begin{itemize}\setlength{\itemsep}{0em}
+\item \textbf{Sonderschäden verdecken sich gegenseitig.} \#3258 steht in Jahr 8 neben früheren Reserven von \#3200 und \#3164 und wirkt dadurch weniger auffällig. Nimmt man alle fünf aus dem Vergleich, sinkt zum Beispiel der
+$p$-Wert aus Abschnitt~\ref{sec:tests} für \#3200 von 0,04 auf 0,01.
+\item \textbf{Die eigene Vergangenheit} steht dagegen nur im Tail in derselben Spalte (10 Zeilen bei \#1474), sonst in den Nachbarjahren. Wer Nachbarjahre mitnimmt, wie wir es tun, sollte die eigenen
+Zeilen weglassen. An der Auswahl nach Satz~\ref{s1} ändert das hier nichts.
+\end{itemize}
+Außerdem sind die Zeilen eines Schadens voneinander abhängig: Die 144 Zeilen stammen nur aus 38 Schäden.
 
 \section{Herleitung der optimalen Grenze}
 \subsection{Grenze bei gegebenem Pool}
@@ -73,7 +78,8 @@ Für einen Schaden mit wahrem Best Estimate $g=g(R)$ gibt es zwei Schätzer:
 \item den Pool $\hV$ mit $\E\hV=V$ und relativem Schätzfehler $\eta$, also $\operatorname{Var}\hV=\eta^2V^2$,
 \item die Einzeleinschätzung $\hS$ mit mittlerem quadratischem Fehler $\E(\hS-g)^2=\rho^2g^2$. In $\rho$ steckt beides, Streuung und systematischer Fehler.
 \end{itemize}
-Die Zufälligkeit der künftigen Zahlungen selbst trifft beide gleich und fällt im Vergleich heraus.
+Die Zufälligkeit der künftigen Zahlungen selbst trifft beide gleich und fällt im Vergleich heraus. Zunächst nehmen wir an, dass Schäden mit gleicher Reserve denselben wahren
+Best Estimate haben; die Bemerkung nach dem Satz hebt das auf. Außerdem ist $g/V$ für den gesamten künftigen Verlauf angesetzt, während sicr ihn jahresweise zieht.
 
 \begin{satz}[Grenze bei gegebenem Pool]\label{s1} Sei $0<\rho<1$ und der Schaden größer als der Pooldurchschnitt ($g\ge V$).
 \begin{enumerate}\setlength{\itemsep}{0em}
@@ -90,6 +96,11 @@ negativ, also $q>0$ überall. In (a) ist $q(1)=\eta^2-\rho^2\le0$, also liegt $x
 Nullstelle $x^*$. Für $\eta=0$ ist $x^*=(1+\rho)/(1-\rho^2)=1/(1-\rho)$. Auflösen von~\eqref{eq:g} gibt $R^*$.\end{proof}
 
 Zwischen (a) und (b) bleibt nur ein schmaler Bereich (bei $\rho=0,3$: $\eta$ von 0,300 bis 0,314); dort verwenden wir weiter $x^*$.
+
+\begin{bem}[Aktenkenntnis senkt die Grenze] Streut der wahre Best Estimate bei gleicher Reserve um $g(R)$ mit relativem Fehler $\tau$, kommt beim Pool $\tau^2g^2$ hinzu, denn er kennt den
+Einzelfall nicht. Für $\eta=0$ und $\tau<\rho$ wird die Grenze zu $x^*=1/\bigl(1-\sqrt{\rho^2-\tau^2}\bigr)$, bei $\rho=0,3$ und $\tau=0,2$ also 1,29 statt 1,43. Ab $\tau\ge\rho$ ist die Einzeleinschätzung für
+jeden überdurchschnittlichen Schaden besser. Für $\gamma=1$ und großen Pool ist \eqref{eq:box} deshalb eine \emph{Obergrenze}: Wer darüber liegt, gehört auf jeden Fall einzeln geschätzt. $\tau$ konnten wir aus
+den Beispieldaten nicht bestimmen.\end{bem}
 
 \begin{figure}[h]\centering\includegraphics{abb/abb2.pdf}
 \caption{Satz~\ref{s1} für $\eta=0$, $\gamma=1$: Rechts des Punkts liegt der Pool weiter daneben als die Einzeleinschätzung.}\label{fig:grenze}\end{figure}
@@ -109,15 +120,17 @@ Was die Formel aussagt:
 \subsection{Grenze, wenn auch der Pool abgeschnitten wird}\label{sec:s2}
 Entfernt man große aktuelle Schäden, lässt aber ihre historischen Gegenstücke im Pool, werden die übrigen Schäden mit einem zu hohen Durchschnitt
 bewertet. Die großen Schäden zählen dann doppelt: einzeln und im Pool. Gilt die Grenze $u$ auf beiden Seiten, ist der
-Pool für die übrigen Schäden im Mittel richtig, und sein Wert $V_u=\E[g(R)\mid R\le u]$ hängt selbst von $u$ ab. Gesucht ist das $u$ mit dem kleinsten Gesamtfehler
-\begin{equation}J(u)=\int_{R\le u}\bigl(g(R)-V_u\bigr)^2dF(R)+\rho^2\int_{R>u}g(R)^2\,dF(R).\label{eq:J}\end{equation}
+Pool für die übrigen Schäden im Mittel richtig, und sein Wert $V_u=\E[g(R)\mid R\le u]$ hängt selbst von $u$ ab. Der Gesamtfehler besteht aus dem Poolfehler bis $u$ und dem Fehler der
+Einzeleinschätzung darüber. Verglichen damit, alle Schäden einzeln zu schätzen, ändert er sich um
+\begin{equation}D(u)=\int_{R\le u}\Bigl[\bigl(g(R)-V_u\bigr)^2-\rho^2g(R)^2\Bigr]dF(R).\label{eq:J}\end{equation}
+Gesucht ist das $u$ mit dem kleinsten $D(u)$. Die Differenz ist auch dann endlich, wenn $\E g(R)^2$ es nicht ist, etwa bei Pareto-Reserven mit $\alpha\le2$.
 
 \begin{satz}[Grenze mit abgeschnittenem Pool]\label{s2} $F$ sei die Verteilung der Reserven der obersten Klasse mit positiver, stetiger Dichte $f$ ab der
-Untergrenze $L$, $g$ stetig und wachsend, und $g(u)/V_u$ wachse streng monoton über $1/(1-\rho)$ hinaus. Dann ist das Minimum von $J$ eindeutig und erfüllt
+Untergrenze $L$, $g$ stetig und wachsend, und $g(u)/V_u$ wachse streng monoton über $1/(1-\rho)$ hinaus. Dann ist das Minimum von $D$ eindeutig und erfüllt
 \begin{equation} g(u^*)=\frac{V_{u^*}}{1-\rho},\qquad\text{mit }\gamma=1:\quad u^*=\frac{\E[R\mid R\le u^*]}{1-\rho}.\label{eq:s2}\end{equation}
 Bei Pareto-verteilten Reserven mit $\alpha=2$ und $\gamma=1$ ist $\;u^*=L\,\dfrac{1+\rho}{1-\rho}$.\end{satz}
-\begin{proof} $V_u$ ist als bedingter Mittelwert die Konstante, die das erste Integral minimiert. Deshalb trägt die Ableitung nach $V_u$ nichts bei, und
-$J'(u)=f(u)\bigl[(g(u)-V_u)^2-\rho^2g(u)^2\bigr]$. Wegen $g(u)\ge V_u$ ist das genau dann positiv, wenn $g(u)/V_u>1/(1-\rho)$. Nach Voraussetzung ist $J'$ also
+\begin{proof} $V_u$ ist als bedingter Mittelwert die Konstante, die $\int_{R\le u}(g-V_u)^2dF$ minimiert. Deshalb trägt die Ableitung nach $V_u$ nichts bei, und
+$D'(u)=f(u)\bigl[(g(u)-V_u)^2-\rho^2g(u)^2\bigr]$. Wegen $g(u)\ge V_u$ ist das genau dann positiv, wenn $g(u)/V_u>1/(1-\rho)$. Nach Voraussetzung ist $D'$ also
 zuerst negativ und ab $u^*$ positiv. Für Pareto mit $\alpha=2$ ist $\E[R\mid R\le u]=2L(1-L/u)/(1-L^2/u^2)=2Lu/(u+L)$, und~\eqref{eq:s2} wird zu
 $u+L=2L/(1-\rho)$.\end{proof}
 
@@ -141,14 +154,14 @@ An der Grenze aus Satz~\ref{s1} ist $Z^*=\tfrac12$, und die Mischung halbiert do
 Grenze ist $A=\rho^2g^2$.\end{proof}
 Das ist der Gedanke der Credibility-Theorie (Bühlmann und Gisler 2005). Der harte Schnitt ist die Ja-Nein-Näherung davon. Die Mischung vermeidet Sprünge, wenn ein Schaden
 von Jahr zu Jahr um die Grenze pendelt. In sicr geht das ohne Programmänderung: den Schaden als Sonderschaden führen und als Quote
-$Z^*\cdot\text{Einzelquote}+(1-Z^*)\cdot V/R$ eintragen. Da $g$ unbekannt ist, setzt man $g/V=R/m$ ein.
+$Z^*\cdot\text{Einzelquote}+(1-Z^*)\cdot V/R$ eintragen. Da $g$ unbekannt ist, setzt man $g/V=R/m$ ein. Die Einzelquote muss dabei aus einer \emph{eigenen} Einschätzung stammen, etwa der Schadenabteilung. Rechnet man nur die Poolquote auf die Reserve hoch, ist die Voraussetzung der Unabhängigkeit verletzt, und die Mischung bringt nichts.
 
 \section{Woher kommt \texorpdfstring{$\rho$}{rho}?}\label{sec:rho}
 \begin{enumerate}\setlength{\itemsep}{0em}
-\item \textbf{Aus früheren Sonderschäden} (beste Quelle): $\hat\rho^2$ ist das Mittel von $(\hS_i/Y_i-1)^2$ mit Einschätzung $\hS_i$ und späterem Aufwand $Y_i$. Weil auch der Zufall im Verlauf eingeht, ist das eine
-Obergrenze. Es lohnt sich, ab jetzt jede Einschätzung mit Datum zu speichern.
-\item \textbf{Aus dem Ablauf der Reserven:} Auf den Beispieldaten streut der Aufwand nach 3 bis 8 Jahren um die pauschale Quote mit einem Variationskoeffizienten von 0,55 bis 0,64.
-Das ist aus demselben Grund eine Obergrenze, und eine Einschätzung mit Aktenkenntnis sollte darunter liegen.
+\item \textbf{Aus früheren Sonderschäden} (beste Quelle): $\hat\rho^2$ ist das Mittel von $(\hS_i/Y_i-1)^2$ mit Einschätzung $\hS_i$ und späterem Aufwand $Y_i$. Weil auch der Zufall im Verlauf eingeht, ist das in der Regel
+eher zu hoch; Schäden mit sehr kleinem $Y_i$ sollte man weglassen. Es lohnt sich, ab jetzt jede Einschätzung mit Datum zu speichern.
+\item \textbf{Aus dem Ablauf der Reserven:} Auf den Beispieldaten streut der Aufwand nach 3 bis 8 Jahren um die pauschale Quote mit einem Variationskoeffizienten von 0,63 bis 0,79.
+Darin steckt ebenfalls der Zufall im Verlauf, und eine Einschätzung mit Aktenkenntnis sollte darunter liegen.
 \item \textbf{Aus den eigenen Reserveklassen:} Am oberen Rand $b_k$ einer geschlossenen Klasse unterschätzt der Pool um den Anteil $1-m_k/b_k$. Wer dort keine Sonderschäden bildet,
 nimmt diesen Fehler hin. Für die Klassen 2, 3 und 4 der Vignette sind das 27\,\%, 26\,\% und 32\,\%. $\rho=0,3$ behandelt die offene Klasse also so streng wie die geschlossenen.
 (Klasse~1 mit 58\,\% beginnt fast bei null und betrifft nur kleine Beträge.)
@@ -171,7 +184,7 @@ Denn $\ln(R/L)$ ist exponentialverteilt mit Parameter $\alpha$, die Summe $S$ is
 Der Test ist nützlich, um Datenfehler und wirklich neue Größenordnungen zu markieren.
 
 Auf den Beispieldaten liegt der kleinste Pareto-$p$-Wert der 19 Schäden bei 0,018. Bei 19 Tests wäre nach Bonferroni ein Wert unter 0,0026 nötig. \emph{Statistisch ist also keiner
-der fünf Sonderschäden der Vignette ein gesicherter Ausreißer}, trotzdem schätzt sie der Pool auf 6 bis 29\,\% ihrer Reserve, während vergleichbare Schäden auf 18 bis 56\,\% kommen.
+der fünf Sonderschäden der Vignette ein gesicherter Ausreißer}, auch nicht, wenn man alle fünf aus dem Vergleich nimmt (kleinster Wert 0,010). Trotzdem schätzt sicr sie auf 9 bis 29\,\% ihrer Reserve, während vergleichbare Schäden auf 18 bis 56\,\% kommen.
 
 \section{Prüfung}
 \subsection{Beispieldaten: Vergleich mit der Auswahl der Vignette}
@@ -190,7 +203,8 @@ Schaden & Jahr & Reserve & $m$ & Schäden & $\eta$ & Grenze & $p$ (Pareto) & Vig
 \#3652 & 2 & 2,86 & 2,42 & 26 & 0,18 & 3,31 & 0,20 & (unter der Grenze)\\\bottomrule\end{tabular}\end{table}
 
 Alle fünf Sonderschäden der Vignette sind dabei. Der sechste liegt 5\,\% über der Grenze, und die Vignette nennt Entwicklungsjahr~2 selbst als Kandidaten für eine nähere Prüfung.
-Die Auswahl ist recht stabil: Bei $\gamma=1$ und $\rho$ von 0,2 bis 0,4 bleiben die fünf immer dabei; erst bei $\rho=0,5$ fällt \#3164 heraus.
+Bei $\gamma=1$ ist die Auswahl stabil: Für $\rho$ von 0,2 bis 0,4 bleiben die fünf immer dabei, erst bei $\rho=0,5$ fällt \#3164 heraus. Der Grenzfall \#3662 fällt schon bei $\gamma=0,8$ oder einem Fenster von $\pm3$ Jahren weg.
+Empfindlich ist sie gegenüber $\gamma$: Mit dem Schätzwert 0,79 steigt der Faktor bei $\rho=0,3$ von 1,43 auf 1,57, die fünf bleiben. Bei $\gamma=0,5$, dem unteren Rand des Intervalls, sind es für $\rho=0,2$ / $0,3$ / $0,4$ / $0,5$ noch 6, 4, 2 und 0 Schäden.
 Bei drei weiteren Schäden im Entwicklungsjahr~16 (Reserven um 1,5~Mio.) trägt der Pool nicht ($\eta=0,55$, Fall~(b)). Auch bei \#1474 und \#2691 ist
 $\eta$ zu groß; Grenze ist dort~\eqref{eq:box}, und beide liegen klar darüber.
 
@@ -199,25 +213,25 @@ $\eta$ zu groß; Grenze ist dort~\eqref{eq:box}, und beide liegen klar darüber.
 
 \subsection{Rückvergleich}
 Für jeden Schaden der obersten Klasse am Ende der Jahre ab 1995 haben wir den späteren Aufwand (Zahlungen der nächsten $h$ Jahre plus Reserve danach) mit zwei
-Vorhersagen aus anderen Schäden verglichen: deren Mittelwert (Pool) und deren Quote mal Reserve.
+Vorhersagen aus anderen Schäden verglichen: deren Mittelwert (Pool) und deren Quote mal Reserve. Verwendet werden nur Vergleichsschäden, deren Ergebnis am Stichtag schon bekannt war.
 
 \begin{table}[h]\centering\small\caption{Rückvergleich, RMSE in Mio.\ nach Verhältnis Reserve / mittlere Poolreserve}\label{tab:bt}
-\begin{tabular}{lrrrrrr}\toprule & \multicolumn{3}{c}{$h=3$ Jahre} & \multicolumn{3}{c}{$h=8$ Jahre}\\\cmidrule(lr){2-4}\cmidrule(lr){5-7}
-$R/m$ & Schäden & Pool & Quote & Schäden & Pool & Quote\\\midrule
-unter 0,8 & 48 & 1,19 & 1,02 & 38 & 0,86 & 0,74\\ 0,8 bis 1,25 & 29 & 0,77 & 0,77 & 21 & 1,06 & 1,11\\
-1,25 bis 1,5 & 8 & 1,51 & 1,16 & 8 & 1,09 & 1,48\\ über 1,5 & 12 & 2,42 & 1,70 & 7 & 1,39 & 1,29\\\bottomrule\end{tabular}\end{table}
+\setlength{\tabcolsep}{4.5pt}\begin{tabular}{lrrrrrrrrr}\toprule & \multicolumn{3}{c}{$h=3$ Jahre} & \multicolumn{3}{c}{$h=5$ Jahre} & \multicolumn{3}{c}{$h=8$ Jahre}\\\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-10}
+$R/m$ & Schäden & Pool & Quote & Schäden & Pool & Quote & Schäden & Pool & Quote\\\midrule
+unter 0,8 & 35 & 1,25 & 1,29 & 28 & 1,48 & 1,57 & 22 & 0,99 & 0,92\\ 0,8 bis 1,25 & 29 & 0,81 & 0,77 & 24 & 1,02 & 0,99 & 17 & 0,93 & 0,92\\
+1,25 bis 1,5 & 10 & 1,28 & 0,94 & 9 & 1,14 & 0,75 & 3 & 0,91 & 0,67\\ über 1,5 & 13 & 2,56 & 1,49 & 10 & 2,37 & 1,70 & 6 & 1,62 & 1,16\\\bottomrule\end{tabular}\end{table}
 
-Das Muster passt zur Theorie: Nahe am Mittelwert sind beide gleich gut, bei großen Schäden liegt der Pool im Mittel um 1,0 bis 1,7~Mio.\ zu niedrig, und die Quote ist besser. Zwischen 1,25
-und 1,5 ist das Bild gemischt. \emph{Beweiskräftig ist das nicht}: Über dem 1,5-Fachen liegen nur 7 bis 12 verschiedene Schäden, und der Aufwand enthält noch offene Reserven.
+Das Muster passt zur Theorie: Bis zum 1,25-Fachen sind beide etwa gleich gut, darüber ist die Quote in allen Fällen besser. Über dem 1,5-Fachen liegt der Pool im Mittel um 1,3 bis 2,1~Mio.\ zu niedrig, die Quote um höchstens 0,2~Mio.\ daneben.
+\emph{Beweiskräftig ist das nicht}: Dort liegen nur 6 bis 13 verschiedene Schäden, und der Aufwand enthält noch offene Reserven. Geprüft ist außerdem nur, dass große Schäden mit der Reserve wachsen; die Grenze für $\rho=0,3$ selbst lässt sich ohne echte Einzeleinschätzungen nicht testen.
 
 \subsection{Simulation mit bekannter Wahrheit}
 Portfolios mit 20 aktuellen Schäden, Poolgröße 40, Pareto-Reserven ($\alpha=2$, beim 20-Fachen von $L$ gekappt), $\gamma=1$, unverzerrte Einzeleinschätzung mit $\rho=0,3$;
-4000 Wiederholungen je Szenario, zehn Szenarien. Das Modell hat nur einen Schritt statt der Kette~\eqref{eq:kette}.
+4000 Wiederholungen je Szenario, zehn Szenarien. Das Modell hat nur einen Schritt statt der Kette~\eqref{eq:kette}, und Schäden mit gleicher Reserve haben denselben wahren Best Estimate ($\tau=0$).
 
 \begin{figure}[h]\centering\includegraphics{abb/abb4.pdf}\caption{Simulation, Basisfall. \glqq Fehler je Schaden\grqq\ zählt für den XL-Anteil, \glqq Fehler des Portfolios\grqq\ für die Bruttosumme.}\label{fig:sim}\end{figure}
 
 \begin{itemize}\setlength{\itemsep}{0em}
-\item Je Schaden verbessert im Basisfall jedes Verfahren die Schätzung, die hergeleiteten Grenzen mehr als die Tests. Ist $\rho$ falsch angesetzt (0,3 statt 0,6), liegt Satz~\ref{s1} mit den Tests gleichauf.
+\item Je Schaden verbessert im Basisfall jedes Verfahren die Schätzung, die hergeleiteten Grenzen mehr als die Tests. Ist $\rho$ falsch angesetzt (0,3 statt 0,6), ist Satz~\ref{s1} etwas schlechter als die Tests (72 gegen 68 bis 71\,\%).
 \item Bleibt der Pool unverändert, \textbf{verbessert keines der harten Verfahren das Portfolio nennenswert}. Satz~\ref{s1} ist dort sogar etwas schlechter als keine Sonderschäden (29 gegen
 27\,\%), weil die übrigen Schäden überschätzt werden: Der Gesamt-Best-Estimate liegt im Mittel um 21\,\% zu hoch.
 \item Gilt die Grenze auch für den Pool (Satz~\ref{s2}), verschwindet die Verzerrung ($-0,5\,\%$), und der Portfoliofehler sinkt auf 12\,\%. Die Mischung (Satz~\ref{s3}) erreicht 9\,\%.
@@ -228,7 +242,7 @@ schlechter als keine Sonderschäden (28\,\%). Satz~\ref{s2} kommt dann auf 20\,\
 
 \section{Wirkung auf den Best Estimate}\label{sec:wirkung}
 Tabelle~\ref{tab:var} zeigt die Beispieldaten mit verschiedenen Behandlungen. Gerechnet ist mit aktuar3 im exakten Modus, das Brutto hat also keinen Simulationsfehler. \glqq Poolquote\grqq\ heißt:
-\texttt{Reserve2BE\_percentage} ist je Schaden die Quote $V/m$ der Vergleichsschäden (0,18 bis 0,56) statt 0,8.
+\texttt{Reserve2BE\_percentage} ist je Schaden die Quote $V/m$ der Vergleichsschäden (0,18 bis 0,56) statt 0,8. Das ist ein Vergleichswert, keine Empfehlung: Er stammt aus demselben Pool und ist keine Einzeleinschätzung mit Fehler $\rho$.
 
 \begin{table}[h]\centering\small\caption{Best Estimate der Beispieldaten (nominal, Mio.)}\label{tab:var}
 \setlength{\tabcolsep}{4.5pt}\begin{tabular}{lrrrrrr}\toprule Variante & Sonder- & Sonder & übrige der & Brutto & abge- & Netto\\ & schäden & & obersten Klasse & gesamt & geben & \\\midrule
@@ -238,19 +252,26 @@ Vignette, Poolquote & 5 & 11,4 & 20,0 & 129,0 & 51,8 & 77,2\\
 Satz 1, Poolquote & 6 & 13,5 & 18,5 & 129,6 & 51,7 & 77,9\\\midrule
 Satz 2, Poolquote, Pool unverändert & 7 & 15,2 & 16,9 & 129,7 & 51,5 & 78,3\\
 Satz 2, Poolquote, Grenze als Klasse & 7 & 15,2 & 15,3 & 127,9 & 50,3 & 77,6\\
+\quad dito, dünne Pools aufgefüllt & 7 & 15,2 & 16,6 & 129,6 & 51,7 & 77,8\\
 Satz 2, Poolquote, Schäden gelöscht & 7 & 15,2 & 12,7 & 124,4 & 47,8 & 76,6\\\bottomrule\end{tabular}\end{table}
 
 \textbf{Die Quote wiegt schwerer als die Grenze.} Für dieselben fünf Schäden ergibt 0,8 doppelt so viel wie die Poolquote, ein Unterschied von 11,4~Mio. Zwischen den Auswahlen nach Vignette,
-Satz~\ref{s1} und Satz~\ref{s2} liegen dagegen unter 1~Mio. Welche Quote stimmt, zeigen die Daten nicht: Der Rückvergleich ergibt nach acht Jahren 0,80, darin steckt aber noch offene
+Satz~\ref{s1} und Satz~\ref{s2} liegen dagegen unter 1~Mio. Welche Quote stimmt, zeigen die Daten nicht: Der Rückvergleich ergibt nach acht Jahren 0,74, darin steckt aber noch offene
 Reserve. Wenn 0,8 richtig ist, sind die Pools für \emph{normale} Großschäden vermutlich zu niedrig; wenn der Pool richtig ist, sind die Sonderschäden zu hoch. Beides zugleich braucht einen Grund, etwa die Einschätzung der Schadenabteilung.
 
-\textbf{Sonderschäden verschieben vor allem den Anteil der Rückversicherung.} Zwischen den ersten beiden Zeilen steigt das Brutto um 14,7~Mio., das Netto nur um 1,3~Mio. Für die abgegebenen Reserven ist die
-Auswahl also entscheidend.
+\textbf{Die Änderung trifft vor allem die Rückversicherung.} Zwischen den ersten beiden Zeilen steigt das Brutto um 14,7~Mio., das Netto nur um 1,3~Mio. Auch bei den abgegebenen Reserven zählt vor allem die Quote:
+Von den 13,4~Mio.\ Anstieg kommen 3,3 aus der Auswahl und 10,1 aus der Quote 0,8.
 
 \textbf{Wie man den Pool behandelt.} Sonderschäden samt Vergangenheit aus \texttt{extended\_claims\_data} zu löschen geht zu weit: Viele waren anfangs unauffällig und wuchsen später. Löscht man sie, fehlt
-dem Pool genau dieses Wachstum. Besser ist $u^*$ als zusätzliche Reserveklasse, etwa \begin{center}\small\texttt{reserve\_classes = c(1, 200001, 400001, 700001, 1400001, 2754901)}\end{center} Zeilen
-unter der Grenze behalten ihr Wachstum, und simulierte Schäden, die über die Grenze wachsen, ziehen aus dem Pool der großen. Dieser Pool ist allerdings dünn: Er hat in den Entwicklungsjahren 9 bis 13 je
-eine Zeile und in 14 bis 16 keine, und leere Pools bedeuten in sicr eine Zahlung von 0. Vor dem Einsatz sollte man diese Lücken füllen, zum Beispiel mit Zeilen benachbarter Jahre.
+dem Pool genau dieses Wachstum. Besser ist $u^*$ als zusätzliche Reserveklasse, etwa
+\begin{center}\small\texttt{reserve\_classes = c(1, 200001, 400001, 700001, 1400001, 2754900)}\end{center}
+Zeilen unter der Grenze behalten ihr Wachstum, und simulierte Schäden, die über die Grenze wachsen, ziehen aus dem Pool der großen.
+Dieser Pool ist dünn: Er hat in den Entwicklungsjahren 9 bis 13 je eine Zeile und in 14 bis 16 keine, und leere Pools bedeuten in sicr eine Zahlung von 0. \texttt{fill\_thin\_pools()} füllt
+jedes Jahr mit Zeilen der nächsten Jahre auf mindestens fünf auf. Das hebt das Brutto um 1,7~Mio.\ auf 129,6~Mio. Ohne Auffüllen ist das Ergebnis zudem wacklig: Schon wenn die Poolzeile genau an der Grenze die Klasse wechselt,
+ändert es sich um 0,4~Mio.
+
+Mit aufgefüllten Pools liegt das Ergebnis praktisch gleichauf mit dem unveränderten Pool (129,7~Mio.). Die Doppelzählung, die in der einstufigen Simulation 21\,\% ausmacht, ist in den Beispieldaten also klein,
+weil Schäden in der Kette über die Grenze wachsen und dann zu Recht aus dem Pool der großen ziehen. Ob sich der Umbau der Klassen lohnt, sollte man daher am eigenen Bestand prüfen.
 
 \textbf{IBNR.} sicr bildet die IBNR-Pools aus den Großschäden ohne Sonderschäden. In den Beispieldaten sinkt der IBNR-Best-Estimate dadurch von 20,1 auf 18,6~Mio. Künftige Spätschäden in Sonderschadengröße
 fehlen dann und brauchen gegebenenfalls einen Zuschlag.
@@ -259,6 +280,7 @@ fehlen dann und brauchen gegebenenfalls einen Zuschlag.
 \begin{itemize}\setlength{\itemsep}{0em}
 \item $\rho$ und $\gamma$ sind die entscheidenden Annahmen. Beide sind auf den Beispieldaten nur grob bestimmbar; $\rho=0,3$ ist ein begründeter Startwert, keine Messung.
 \item Bewertet wird der quadratische Fehler, Über- und Unterschätzung zählen also gleich. Für den Best Estimate nach Solvency~II passt das. Wer Unterschätzung schwerer gewichtet, senkt die Grenze.
+\item Der Vorteil der Aktenkenntnis ($\tau$) ist nicht gemessen. Er senkt die Grenze, eine schwächere Abhängigkeit von der Reserve ($\gamma<1$) hebt sie.
 \item Die Sätze betrachten das Brutto. Für das Netto deckelt die Priorität den Fehler, für den XL-Anteil verstärkt sie ihn. Eine Grenze eigens für den XL-Anteil wäre ein nächster Schritt.
 \item Satz~\ref{s2} liefert eine Grenze für alle Entwicklungsjahre, weil Reserveklassen in sicr nicht vom Entwicklungsjahr abhängen. Satz~\ref{s1} ist je Entwicklungsjahr verschieden.
 \item Alle Zahlen stammen aus den Beispieldaten von sicr und einer vereinfachten Simulation. Vor dem Einsatz sollte man die Regel auf dem eigenen Bestand nachrechnen.

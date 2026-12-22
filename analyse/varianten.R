@@ -7,16 +7,17 @@ cand <- find_special_claims(ecd, first, last, years, sot, eot, inflation = infla
 top <- .pool_rows(ecd, years, eot); u <- fixpoint_limit(top$Ind_entry_cl_reserve[top$Entry_reserve_class == 5], 0.3)
 quota <- setNames(cand$Reserve2BE_scaled, cand$Claim_id)
 satz1 <- cand$Claim_id[cand$Reason == "size"]; satz2 <- cand$Claim_id[cand$Reserve >= u]
-cat("Grenze Satz 2:", u, " Satz 1:", satz1, "\n Satz 2:", satz2, "\n")
+cat("Grenze Satz 2:", format(u, nsmall = 2), " Satz 1:", satz1, "\n Satz 2:", satz2, "\n")
 
-run <- function(ids, share, pool = c("keep", "drop claims", "class")) {
+run <- function(ids, share, pool = c("keep", "drop claims", "class", "filled")) {
    pool <- match.arg(pool); classes <- rc; e <- ecd
-   if (pool == "class") {
-      classes <- c(rc, u)
+   if (pool %in% c("class", "filled")) {
+      classes <- c(rc, u)   # u ist selbst eine Poolzeile und gehört zur oberen Klasse
       e <- prepare_data(claims_data_xmpl, indices_xmpl, 400000, first, last, 3, classes, pool_of_annuities_xmpl)
    }
    large <- e[!e$Claim_id %in% ids, ]
-   p <- generate_pools(if (pool == "drop claims") large else e, classes, years, sot, eot, -Inf, Inf, pool_of_annuities_xmpl)
+   for_pools <- switch(pool, "drop claims" = large, filled = fill_thin_pools(e, 6, years, sot, eot), e)
+   p <- generate_pools(for_pools, classes, years, sot, eot, -Inf, Inf, pool_of_annuities_xmpl)
    list_now <- generate_claims_list(large, first, last)
    h <- generate_history_per_claim(large, "Cl_payment_cal", first, last) + generate_history_per_claim(large, "An_payment_cal", first, last)
    r <- sicr(n = 1000, large_claims_list = list_now, first_orig_year = first, last_orig_year = last, pools = p,
@@ -46,7 +47,8 @@ jobs <- list(ohne = list(character(0), q80, "keep"),
              satz2_pool_unveraendert = list(satz2, quota, "keep"),
              satz2_schaeden_geloescht = list(satz2, quota, "drop claims"),
              satz2_klasse = list(satz2, quota, "class"),
-             satz2_klasse_80 = list(satz2, q80, "class"))
+             satz2_klasse_gefuellt = list(satz2, quota, "filled"),
+             satz2_klasse_80 = list(satz2, q80, "filled"))
 res <- parallel::mclapply(jobs, function(j) run(j[[1]], j[[2]], j[[3]]), mc.cores = max(1, min(4, parallel::detectCores())))
 res <- as.data.frame(do.call(rbind, res)); res[-1] <- round(res[-1] / 1e6, 1)
 print(res); write.csv(cbind(Variante = rownames(res), res), "analyse/ergebnisse/varianten.csv", row.names = FALSE)

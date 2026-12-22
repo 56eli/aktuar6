@@ -13,11 +13,20 @@ cat("\n== Poolzeilen oberste Klasse:", nrow(top), "aus", length(unique(top$Claim
     sum(top$Claim_id %in% vignette_ids), "; größte Zeilen in Folge von ihnen:",
     which(!(top$Claim_id[order(-top$Ind_entry_cl_reserve)] %in% vignette_ids))[1] - 1, "\n")
 cat("Pareto-alpha (Zeilen):", 1 / mean(log(top$Ind_entry_cl_reserve / 1400001)), "\n")
+cat("Eigene Zeilen genau im verglichenen Jahr (Plot):", {
+   cur <- f[c("Claim_id", "Dev_year")]
+   n <- mapply(function(i, d) sum(top$Claim_id == i & pmin(top$Dev_year_since_large, sot) == min(d, sot)), cur$Claim_id, cur$Dev_year)
+   paste(names(n)[n > 0], n[n > 0]) }, "\n")
+cat("Pareto-p, wenn alle fünf Sonderschäden der Vignette aus dem Vergleich fallen:\n")
+print(round(sapply(vignette_ids, function(i) {
+   d <- min(f$Dev_year[f$Claim_id == i], sot); x <- top[!top$Claim_id %in% vignette_ids, ]
+   dist <- abs(pmin(x$Dev_year_since_large, sot) - d); x <- x[order(dist), ][seq_len(sum(dist <= 2)), ]
+   special_p_values(f$Reserve[f$Claim_id == i], x$Ind_entry_cl_reserve[!duplicated(x$Claim_id)], 1400001)[["pareto"]] }), 3))
 cat("Grenze nach Satz 2 für rho = 0,2 / 0,3 / 0,4 / 0,5:",
     round(sapply(c(.2, .3, .4, .5), function(r) fixpoint_limit(top$Ind_entry_cl_reserve, r))), "\n")
 
 cat("\n== Empfindlichkeit: Zahl der Schäden über der Grenze\n")
-ids <- function(...) { x <- find_special_claims(ecd, first, last, years, sot, eot, n_boot = 100, ...); x$Claim_id[x$Reason == "size"] }
+ids <- function(...) { x <- find_special_claims(ecd, first, last, years, sot, eot, inflation = 0.03, n_boot = 100, ...); x$Claim_id[x$Reason == "size"] }
 grid <- rbind(expand.grid(rho = c(.2, .3, .4, .5), gamma = c(1, .8, .5), window = 2),
               expand.grid(rho = .3, gamma = 1, window = c(1, 3)))
 sens <- do.call(rbind, parallel::mclapply(seq_len(nrow(grid)), function(i) {
@@ -34,18 +43,19 @@ boot <- replicate(400, elasticity(do.call(rbind, by_claim[sample(length(by_claim
 cat(elasticity(top), " 95%:", quantile(boot, c(.025, .975)), "\n")
 
 # Rückvergleich: Stand Ende Jahr t, Ziel = Zahlungen der nächsten h Jahre + Reserve danach (indexiert).
+# Vergleichsschäden nur mit Ergebnis, das Ende t schon bekannt war (Stand s mit s + h <= t).
 # Pool = Mittel des Ziels anderer Schäden (Entwicklungsjahr +-2), Reserve = Reserve * Quote anderer Schäden.
 history <- split(ecd, ecd$Claim_id)
 backtest <- function(h) {
    o <- do.call(rbind, lapply(history, function(z) {
       a <- z[z$Calendar_year %in% 1995:(last - h) & z$Exit_reserve_class == 5 & z$Dev_year_since_large >= 1, ]
       if (nrow(a) == 0) return(NULL)
-      data.frame(id = a$Claim_id, d = pmin(a$Dev_year_since_large + 1, sot), r = a$Ind_cl_reserve,
+      data.frame(id = a$Claim_id, t = a$Calendar_year, d = pmin(a$Dev_year_since_large + 1, sot), r = a$Ind_cl_reserve,
                  y = vapply(a$Calendar_year, function(t) sum(z$Ind_cl_payment_cal[z$Calendar_year > t & z$Calendar_year <= t + h]) +
                                z$Ind_cl_reserve[z$Calendar_year == t + h], 0))
    }))
    est <- t(vapply(seq_len(nrow(o)), function(i) {
-      q <- o$id != o$id[i] & abs(o$d - o$d[i]) <= 2
+      q <- o$id != o$id[i] & abs(o$d - o$d[i]) <= 2 & o$t + h <= o$t[i]
       if (sum(q) < 5) rep(NA_real_, 3) else c(mean(o$r[q]), mean(o$y[q]), sum(o$y[q]) / sum(o$r[q]))
    }, numeric(3)))
    o$x <- o$r / est[, 1]; o$pool <- est[, 2]; o$res <- est[, 3] * o$r
