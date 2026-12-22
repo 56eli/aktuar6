@@ -57,6 +57,14 @@ if (requireNamespace("sicr", quietly = TRUE)) {
    # Individual_better ist das Kriterium aus Satz 1, für große wie kleine Schäden
    x <- f$Reserve / f$Pool_mean
    stopifnot(identical(f$Individual_better, (x - 1)^2 + f$Eta^2 > .09 * x^2), all(f$Individual_better[f$Reason != ""]))
+   # keep_own: eigene Zeilen zählen mit, Own_rows bleibt gleich; ohne eigene Zeilen ändert sich der Vergleich nicht
+   o <- find_special_claims(ecd, first, last, years, sot, eot, n_boot = 100, inflation = .03, keep_own = TRUE)
+   o <- o[match(f$Claim_id, o$Claim_id), ]; none <- f$Own_rows == 0
+   same(o$Own_rows, f$Own_rows); same(o$Pool_mean[none], f$Pool_mean[none])
+   stopifnot(any(none), all(o$Pool_mean[!none] != f$Pool_mean[!none]))
+   # Elastizität: V * (R / m)^gamma
+   h <- find_special_claims(ecd, first, last, years, sot, eot, n_boot = 100, inflation = .03, gamma = .5)
+   same(h$Reserve2BE_scaled, h$Reserve2BE_pool * (h$Reserve / h$Pool_mean)^.5)
    stopifnot(sum(is.na(f$Reserve2BE_blend)) == 18, identical(f$Thin, f$Eta > max_eta(.3)))
 } else cat("sicr fehlt: Beispieldaten nicht geprüft\n")
 cat("Alle Tests bestanden\n")

@@ -31,6 +31,9 @@ one <- function(n, alpha, gamma, rho, bias, rho_used) {
    est$satz1_abzug <- ifelse(pick$satz1, s, v * r / m)                # übrige proportional zur Reserve (Abzug, Abschnitt 7)
    est$beidseitig <- ifelse(z > .5, s, v)                             # auch kleine Schäden einzeln, wenn der Pool schlechter ist
    pick$satz1_mischung <- pick$satz1_abzug <- pick$satz1; pick$beidseitig <- z > .5
+   # Abzug mit der wahren Elastizität gamma (in der Praxis nur geschätzt) und alle Schäden proportional, ganz ohne Sonderschäden
+   est$satz1_abzug_gamma <- ifelse(pick$satz1, s, v * r^gamma / mean(rp^gamma)); pick$satz1_abzug_gamma <- pick$satz1
+   est$alle_proportional <- v * r / m; pick$alle_proportional <- rep(FALSE, N)
    k <- names(est)
    c(sapply(k, function(i) mean((est[[i]] - g)^2)),          # Fehler je Schaden
      sapply(k, function(i) sum(est[[i]] - g)^2),             # Fehler des Portfolios

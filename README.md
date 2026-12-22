@@ -11,10 +11,12 @@ Plot auszusuchen?
   `rho`, liegt die Grenze bei **mittlere Poolreserve / (1 − rho)**, bei `rho` = 30 % also beim 1,43-Fachen.
 - Auf den Beispieldaten findet die Regel alle fünf Sonderschäden der Vignette und einen Grenzfall. Es sind die sechs größten Reserven, ein Beleg für die
   Regel ist das also kaum.
-- Nimmt man große Schäden nur aus dem Bestand, zählen sie im Pool weiter mit. In der Simulation ist der gesamte Best Estimate dann 21 % zu hoch und
+- Nimmt man große Schäden nur aus dem Bestand, zählen sie im Pool weiter mit. Im Basisfall der Simulation ist der gesamte Best Estimate dann 21 % zu hoch und
   nicht genauer als ohne Sonderschäden. Abhilfe: die zweite Grenze (`fixpoint_limit()`) als zusätzliche Reserveklasse, wenn es genug große Schäden gibt,
-  sonst ein Abzug bei den übrigen Schäden (Abschnitt 7, nur wenn der Best Estimate etwa proportional zur Reserve ist).
-- Gibt es für alle Schäden der obersten Klasse eigene, im Mittel richtige Einschätzungen, ist das in der Simulation besser als jede Grenze.
+  sonst ein Abzug bei den übrigen Schäden (Abschnitt 7). Er hängt an der Elastizität `gamma`: in den Beispieldaten 1,8 bis 3,9 Mio.
+- Mit Abzug ist die Grenze nicht mehr optimal, sondern eine Faustregel. Ist der Best Estimate proportional zur Reserve, schätzt die Poolquote mal Reserve
+  den einzelnen Schaden im Basisfall sogar ohne Sonderschäden besser, für das Portfolio ist Satz 1 mit Abzug genauer.
+- Gibt es für alle Schäden der obersten Klasse eigene, im Mittel richtige Einschätzungen, ist das im Basisfall der Simulation besser als jede Grenze.
 - `Reserve2BE_percentage` bewegt den Best Estimate stärker als die genaue Lage der Grenze.
 
 `rho` ist eine Annahme. 0,3 ist eine Setzung, keine Messung; bei 0,6 bleiben in den Beispieldaten nur zwei Sonderschäden.

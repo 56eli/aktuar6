@@ -50,10 +50,10 @@ save(ggplot(d3, aes(d, r / 1e6)) +
 s <- read.csv("analyse/ergebnisse/simulation.csv"); s <- s[s$scenario == "Basis", ]
 nm <- c(kein = "keine Sonderschäden", maximum = "größer als Poolmaximum", tukey = "Boxplot-Regel (log)", pareto = "Pareto-Test 5 %",
         satz1 = "Satz 1: Pool unverändert", satz1_mischung = "Satz 1, diese gemischt",
-        satz1_abzug = "Satz 1 mit Abzug", satz2 = "Satz 2: Pool mit abgeschnitten", satz3 = "Satz 3: alle gemischt", alle = "alle einzeln schätzen")
+        satz1_abzug = "Satz 1 mit Abzug", alle_proportional = "alle proportional zur Reserve", satz2 = "Satz 2: Pool mit abgeschnitten", satz3 = "Satz 3: alle gemischt", alle = "alle einzeln schätzen")
 s <- s[s$method %in% names(nm), ]
 d4 <- rbind(data.frame(m = s$method, v = s$claim, w = "Fehler je Schaden"), data.frame(m = s$method, v = s$portfolio, w = "Fehler des Portfolios"))
 d4$m <- factor(nm[d4$m], rev(nm)); d4$w <- factor(d4$w, unique(d4$w))
 save(ggplot(d4, aes(v, m)) + geom_segment(aes(x = 0, xend = v, yend = m), colour = "#d0d0d0") + geom_point(size = 2.8, colour = blue) +
         geom_text(aes(label = paste0(round(v), " %")), hjust = -.45, size = 3) + facet_wrap(~w, scales = "free_x") +
-        scale_x_continuous(expand = expansion(c(0, .3))) + labs(x = "RMSE in % des wahren Best Estimates", y = NULL) + th, "abb4", h = 3.5)
+        scale_x_continuous(expand = expansion(c(0, .3))) + labs(x = "RMSE in % des wahren Best Estimates", y = NULL) + th, "abb4", h = 3.8)
