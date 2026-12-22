@@ -72,3 +72,22 @@ cat("max. Abweichung top_class_value zu sicr(exact):", {
    write.csv(data.frame(Claim_id = l$Claim_id[k], Dev_year = l$Dev_year_since_large[k] + 1, Reserve = l$Cl_reserve[k], BE = x[k]),
              "analyse/ergebnisse/be_je_schaden.csv", row.names = FALSE)
    max(abs(v[l$Dev_year_since_large[k] + 1, 1] / x[k] - 1)) }, "\n")
+
+# Doppelzählung bei unverändertem Pool: übrige Schäden der obersten Klasse mit dem Pool und proportional zur Reserve (gamma = 1)
+b <- merge(read.csv("analyse/ergebnisse/be_je_schaden.csv"), cand[c("Claim_id", "Reserve2BE_scaled")])
+deduct <- do.call(rbind, lapply(list(vignette = vignette_ids, satz1 = satz1, satz2 = satz2), function(ids) {
+   i <- !b$Claim_id %in% ids
+   data.frame(uebrige = sum(i), Pool = sum(b$BE[i]) / 1e6, proportional = sum((b$Reserve * b$Reserve2BE_scaled)[i]) / 1e6)
+}))
+deduct$Abzug <- deduct$Pool - deduct$proportional
+deduct <- cbind(Auswahl = rownames(deduct), round(deduct, 1))
+print(deduct, row.names = FALSE); write.csv(deduct, "analyse/ergebnisse/abzug.csv", row.names = FALSE)
+
+# Künftige Renten kennt compute_special_claims() nicht: Was der Pool dafür ansetzt, entfällt bei Sonderschäden
+l <- generate_claims_list(ecd, first, last)
+h <- generate_history_per_claim(ecd, "Cl_payment_cal", first, last) + generate_history_per_claim(ecd, "An_payment_cal", first, last)
+r <- sicr(n = 1, large_claims_list = l, first_orig_year = first, last_orig_year = last, pools = pools, indices = indices_xmpl, history = h,
+          active_annuities = active_annuities_xmpl, age_shift = age_shift_xmpl, mortality = mortality_xmpl,
+          progress = FALSE, summary = FALSE, exact = TRUE)
+cat("Künftige Renten im Pool-Best-Estimate (Mio.), Auswahl Vignette / Satz 1 / Satz 2:",
+    sapply(list(vignette_ids, satz1, satz2), function(ids) round(sum(r[which(l$Claim_id %in% ids), , "Future_annuities_payments"]) / 1e6, 2)), "\n")

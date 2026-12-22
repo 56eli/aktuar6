@@ -3,18 +3,21 @@
 Theoretische Ergänzung zu [sicr](https://github.com/dskowasch/sicr) 1.1.1: Wie findet man Sonderschäden sinnvoll, statt sie im
 Plot auszusuchen?
 
-**Zum Lesen: [paper/sonderschaeden.pdf](paper/sonderschaeden.pdf)** (11 Seiten, Empfehlung auf Seite 1)
+**Zum Lesen: [paper/sonderschaeden.pdf](paper/sonderschaeden.pdf)** (13 Seiten, Empfehlung auf Seite 1)
 
 ## Ergebnis in Kürze
 
-- Ein Schaden ist Sonderschaden, sobald der Pool ihn schlechter schätzt als eine Einzeleinschätzung. Hat diese einen relativen Fehler
+- Ein überdurchschnittlich großer Schaden ist Sonderschaden, sobald der Pool ihn schlechter schätzt als eine Einzeleinschätzung. Hat diese einen relativen Fehler
   `rho`, liegt die Grenze bei **mittlere Poolreserve / (1 − rho)**, bei `rho` = 30 % also beim 1,43-Fachen.
-- Auf den Beispieldaten findet die Regel alle fünf Sonderschäden der Vignette und einen Grenzfall.
-- Nimmt man große Schäden nur aus dem Bestand, zählen sie im Pool weiter mit. Dafür gibt es eine zweite Grenze (`fixpoint_limit()`, in den
-  Beispieldaten sieben Schäden). Sie braucht mehr große Schäden, als die Beispieldaten enthalten; wie groß der Effekt dort ist, bleibt offen.
+- Auf den Beispieldaten findet die Regel alle fünf Sonderschäden der Vignette und einen Grenzfall. Es sind die sechs größten Reserven, ein Beleg für die
+  Regel ist das also kaum.
+- Nimmt man große Schäden nur aus dem Bestand, zählen sie im Pool weiter mit. In der Simulation ist der gesamte Best Estimate dann 21 % zu hoch und
+  nicht genauer als ohne Sonderschäden. Abhilfe: die zweite Grenze (`fixpoint_limit()`) als zusätzliche Reserveklasse, wenn es genug große Schäden gibt,
+  sonst ein Abzug bei den übrigen Schäden (Abschnitt 7, nur wenn der Best Estimate etwa proportional zur Reserve ist).
+- Gibt es für alle Schäden der obersten Klasse eigene, im Mittel richtige Einschätzungen, ist das in der Simulation besser als jede Grenze.
 - `Reserve2BE_percentage` bewegt den Best Estimate stärker als die genaue Lage der Grenze.
 
-`rho` ist eine Annahme. 0,3 ist ein begründeter Startwert, keine Messung.
+`rho` ist eine Annahme. 0,3 ist eine Setzung, keine Messung; bei 0,6 bleiben in den Beispieldaten nur zwei Sonderschäden.
 
 ## Benutzen
 
@@ -28,19 +31,20 @@ kandidaten <- find_special_claims(extended_claims_data, first_orig_year = 1989, 
 kandidaten[kandidaten$Reason != "", ]
 ```
 
-`Reason` ist `size` (Reserve über der Grenze) oder `thin pool` (zu wenige Vergleichsschäden, einzeln prüfen). `fixpoint_limit()` gibt die
+`Reason` ist `size` (Reserve über der Grenze) oder `thin pool` (zu wenige Vergleichsschäden, einzeln prüfen).
+`Individual_better` zeigt, wo die Einzeleinschätzung nach Satz 1 besser ist, auch bei kleinen Schäden. `fixpoint_limit()` gibt die
 Grenze, die man als zusätzliche oberste Reserveklasse einträgt, `fill_thin_pools()` füllt deren leere Pools behelfsweise; `implied_tolerance()` hilft bei der Wahl von `rho`.
 
 ## Nachrechnen
 
-Alle Skripte aus dem Repo-Verzeichnis starten, zusammen etwa eine Minute. Ergebnisse liegen in `analyse/ergebnisse/`.
+Alle Skripte aus dem Repo-Verzeichnis starten, zusammen etwa zwei bis drei Minuten. Ergebnisse liegen in `analyse/ergebnisse/`.
 
 | Skript | Inhalt | braucht |
 |---|---|---|
 | `tests/test_sonderschaeden.R` | Tests der Formeln | base R, mit sicr auch die Beispieldaten |
 | `analyse/simulation.R` | Vergleich der Verfahren bei bekannter Wahrheit | base R |
-| `analyse/beispiel.R` | Kandidaten, Empfindlichkeit, Rückvergleich | sicr |
-| `analyse/varianten.R` | Wirkung auf den Best Estimate | [aktuar3](https://github.com/56eli/aktuar3) (`exact = TRUE`) |
+| `analyse/beispiel.R` | Kandidaten, Stabilität, Empfindlichkeit, Rückvergleich | sicr |
+| `analyse/varianten.R` | Wirkung auf den Best Estimate, Abzug | [aktuar3](https://github.com/56eli/aktuar3) (`exact = TRUE`) |
 | `analyse/abbildungen.R` | Abbildungen des Papers, nach den anderen Skripten | sicr, ggplot2 |
 
 ## Früherer Inhalt
