@@ -66,9 +66,13 @@ special_p_values <- function(r, pool, lower) {
 #' Dünne Pools einer Reserveklasse mit Zeilen benachbarter Entwicklungsjahre auffüllen
 #'
 #' Ein leerer Pool bedeutet in sicr "Zahlung 0". Hat die Klasse in einem Jahr weniger als `min_rows` Zeilen, werden die
-#' Zeilen der nächstgelegenen Jahre dazukopiert, bis `min_rows` erreicht ist. Tail-Zeilen zählen als Jahr `start_of_tail`.
+#' Zeilen der nächstgelegenen Jahre dazukopiert. Bei gleichem Abstand kommen alle Zeilen dazu, es können also mehr als
+#' `min_rows` werden. Tail-Zeilen zählen als Jahr `start_of_tail`.
+#'
+#' Ein Behelf: Kopierte Zeilen früherer Jahre haben oft höhere Zahlungen und heben das Niveau. Voreingestellt werden deshalb
+#' nur leere Pools gefüllt. Das Ergebnis hängt deutlich von `min_rows` ab (paper, Abschnitt 7).
 #' @returns extended_claims_data mit zusätzlichen Zeilen, nur für generate_pools() gedacht.
-fill_thin_pools <- function(extended_claims_data, class, years_for_pools, start_of_tail, end_of_tail, min_rows = 5) {
+fill_thin_pools <- function(extended_claims_data, class, years_for_pools, start_of_tail, end_of_tail, min_rows = 1) {
    rows <- .pool_rows(extended_claims_data, years_for_pools, end_of_tail)
    rows <- rows[rows$Entry_reserve_class == class, ]
    if (nrow(rows) == 0) return(extended_claims_data)

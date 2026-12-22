@@ -23,10 +23,10 @@ print(round(sapply(vignette_ids, function(i) {
    dist <- abs(pmin(x$Dev_year_since_large, sot) - d); x <- x[order(dist), ][seq_len(sum(dist <= 2)), ]
    special_p_values(f$Reserve[f$Claim_id == i], x$Ind_entry_cl_reserve[!duplicated(x$Claim_id)], 1400001)[["pareto"]] }), 3))
 cat("Grenze nach Satz 2 für rho = 0,2 / 0,3 / 0,4 / 0,5:",
-    round(sapply(c(.2, .3, .4, .5), function(r) fixpoint_limit(top$Ind_entry_cl_reserve, r))), "\n")
+    floor(sapply(c(.2, .3, .4, .5), function(r) fixpoint_limit(top$Ind_entry_cl_reserve, r))), "\n")
 
 cat("\n== Empfindlichkeit: Zahl der Schäden über der Grenze\n")
-ids <- function(...) { x <- find_special_claims(ecd, first, last, years, sot, eot, inflation = 0.03, n_boot = 100, ...); x$Claim_id[x$Reason == "size"] }
+ids <- function(...) { x <- find_special_claims(ecd, first, last, years, sot, eot, inflation = 0.03, n_boot = 1000, ...); x$Claim_id[x$Reason == "size"] }
 grid <- rbind(expand.grid(rho = c(.2, .3, .4, .5), gamma = c(1, .8, .5), window = 2),
               expand.grid(rho = .3, gamma = 1, window = c(1, 3)))
 sens <- do.call(rbind, parallel::mclapply(seq_len(nrow(grid)), function(i) {

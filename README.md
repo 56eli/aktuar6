@@ -10,8 +10,8 @@ Plot auszusuchen?
 - Ein Schaden ist Sonderschaden, sobald der Pool ihn schlechter schätzt als eine Einzeleinschätzung. Hat diese einen relativen Fehler
   `rho`, liegt die Grenze bei **mittlere Poolreserve / (1 − rho)**, bei `rho` = 30 % also beim 1,43-Fachen.
 - Auf den Beispieldaten findet die Regel alle fünf Sonderschäden der Vignette und einen Grenzfall.
-- Pool und Bestand müssen zusammenpassen, sonst zählen große Schäden doppelt. Dafür gibt es eine zweite Grenze (`fixpoint_limit()`). In den
-  Beispieldaten ist dieser Effekt klein.
+- Nimmt man große Schäden nur aus dem Bestand, zählen sie im Pool weiter mit. Dafür gibt es eine zweite Grenze (`fixpoint_limit()`, in den
+  Beispieldaten sieben Schäden). Sie braucht mehr große Schäden, als die Beispieldaten enthalten; wie groß der Effekt dort ist, bleibt offen.
 - `Reserve2BE_percentage` bewegt den Best Estimate stärker als die genaue Lage der Grenze.
 
 `rho` ist eine Annahme. 0,3 ist ein begründeter Startwert, keine Messung.
@@ -29,7 +29,7 @@ kandidaten[kandidaten$Reason != "", ]
 ```
 
 `Reason` ist `size` (Reserve über der Grenze) oder `thin pool` (zu wenige Vergleichsschäden, einzeln prüfen). `fixpoint_limit()` gibt die
-Grenze, die man als zusätzliche oberste Reserveklasse einträgt, `fill_thin_pools()` füllt deren dünne Pools auf; `implied_tolerance()` hilft bei der Wahl von `rho`.
+Grenze, die man als zusätzliche oberste Reserveklasse einträgt, `fill_thin_pools()` füllt deren leere Pools behelfsweise; `implied_tolerance()` hilft bei der Wahl von `rho`.
 
 ## Nachrechnen
 
