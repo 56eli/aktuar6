@@ -17,9 +17,9 @@ Sonderschäden einzeln geschätzt; heute wählt man sie in einem Plot aus. Wir l
 Sonderschaden, wenn er größer ist als der Pooldurchschnitt und der Pool ihn schlechter schätzt als eine Einzeleinschätzung. Hat diese einen relativen Fehler $\rho$, liegt
 die Grenze beim $1/(1-\rho)$-Fachen der mittleren Poolreserve, bei $\rho=30\,\%$ also beim 1,43-Fachen.
 Auf den Beispieldaten von sicr findet die Regel ohne Blick auf den Plot alle fünf Sonderschäden der Vignette und einen
-Grenzfall. Nimmt man große Schäden nur aus dem Bestand, zählen sie im Pool weiter mit: In der Simulation liegt der gesamte Best Estimate dann
+Grenzfall. Nimmt man große Schäden nur aus dem Bestand, zählen sie im Pool weiter mit: Im Basisfall der Simulation liegt der gesamte Best Estimate dann
 um 21\,\% zu hoch, und sein Fehler ist nicht kleiner als ganz ohne Sonderschäden. Man muss also auch den Pool anpassen. Dafür leiten wir eine zweite Grenze her, die
-aber mehr große Schäden braucht, als die Beispieldaten enthalten. Sonst hilft ein Abzug bei den übrigen Schäden, sofern der Best Estimate etwa proportional zur Reserve ist.
+aber mehr große Schäden braucht, als die Beispieldaten enthalten. Sonst hilft ein Abzug bei den übrigen Schäden, der sie nach ihrer Reservehöhe bewertet. Er hängt daran, wie stark der Best Estimate mit der Reserve wächst, und mit ihm ist die erste Grenze nur noch eine Faustregel: Wie viele Schäden man einzeln schätzt, ist dann eine Frage des Aufwands und der Güte der Einschätzungen.
 Die Quote \texttt{Reserve2BE\_percentage} bewegt den Best Estimate stärker als die Auswahl der Schäden.
 \end{abstract}
 
@@ -30,8 +30,8 @@ Die Quote \texttt{Reserve2BE\_percentage} bewegt den Best Estimate stärker als 
 \item \textbf{Kandidaten mit Satz~\ref{s1} bestimmen.} Sonderschaden ist, wessen Reserve über dem $1/(1-\rho)$-Fachen der mittleren Reserve anderer Schäden ähnlicher Entwicklungsjahre liegt, bei
   kleinen Pools bis zu 23\,\% darunter ($\rho=0,3$). Der Satz zeigt auch, wo der Pool zu klein ist und man einzeln prüfen sollte.
 \item \textbf{Pool anpassen, wenn genug Daten da sind.} Gibt es über der Grenze aus Satz~\ref{s2} in jedem Entwicklungsjahr mehrere Schäden, diese Grenze als zusätzliche oberste Reserveklasse
-  eintragen und die aktuellen Schäden darüber als Sonderschäden führen. Sonst den Pool lassen, wie er ist, aber die \textbf{übrigen Schäden der Klasse um einen Abzug mindern}: Pool-Best-Estimate minus Quote $V/m$ mal Reserve
-  (Abschnitt~\ref{sec:wirkung}). Ohne Abzug ist der gesamte Best Estimate in der Simulation nicht genauer als ganz ohne Sonderschäden. Der Abzug setzt $\gamma\approx1$ voraus (Abschnitt~\ref{sec:gamma}).
+  eintragen und die aktuellen Schäden darüber als Sonderschäden führen. Sonst den Pool lassen, wie er ist, aber die \textbf{übrigen Schäden der Klasse um einen Abzug mindern}: Pool-Best-Estimate minus $V\,(R/m)^\gamma$, bei $\gamma=1$ also minus Quote $V/m$ mal Reserve
+  (Abschnitt~\ref{sec:wirkung}). Ohne Abzug ist der gesamte Best Estimate im Basisfall der Simulation nicht genauer als ganz ohne Sonderschäden. Der Abzug hängt an $\gamma$ (Abschnitt~\ref{sec:gamma}), deshalb mit mehreren Werten rechnen. Mit Abzug ist die Grenze aus Satz~\ref{s1} nur noch eine Faustregel für den Anfang: Sind die Einzeleinschätzungen gut und ist der Pool nicht groß, vom größten Schaden abwärts so viele einzeln schätzen, wie der Aufwand erlaubt.
 \item \textbf{Quote prüfen.} \texttt{Reserve2BE\_percentage} mit der Quote vergleichen, die der Pool für normale Schäden ergibt.
 \item \textbf{Wenn möglich, mehr Schäden einzeln einschätzen.} Hat die Schadenabteilung für \emph{alle} Schäden der obersten Klasse eine eigene, im Mittel richtige Einschätzung, ist das in der
   Simulation besser als jede Grenze, vor allem bei kleinen Pools; am besten mischt man sie nach Satz~\ref{s3} mit dem Pool. Nur die Schäden über der Grenze zu mischen glättet Sprünge, ersetzt aber den Abzug nicht.
@@ -261,12 +261,16 @@ Portfolios mit 20 aktuellen Schäden, Poolgröße 40, Pareto-Reserven ($\alpha=2
 \begin{itemize}\setlength{\itemsep}{0em}
 \item Je Schaden verbessert im Basisfall jedes Verfahren die Schätzung, die hergeleiteten Grenzen mehr als die Tests. Ist $\rho$ falsch angesetzt (0,3 statt 0,6), ist Satz~\ref{s1} etwas schlechter als die Tests (72 gegen 68 bis 71\,\%).
 \item Bleibt der Pool unverändert, \textbf{verbessert keines der harten Verfahren das Portfolio nennenswert}. Satz~\ref{s1} ist dort sogar etwas schlechter als keine Sonderschäden (29 gegen
-27\,\%), weil die übrigen Schäden überschätzt werden: Der Gesamt-Best-Estimate liegt im Mittel um 21\,\% zu hoch.
-\item \textbf{Ein Abzug behebt das.} Bewertet man die übrigen Schäden mit der Poolquote $V/m$ mal Reserve statt mit $V$, sinkt der Portfoliofehler von Satz~\ref{s1} auf 12\,\%, ohne Verzerrung. Das gilt nur bei $\gamma=1$: Bei $\gamma=0,5$ liegt der
-  Best Estimate damit um 12\,\% zu niedrig, und der Fehler ist etwas größer als ohne Abzug (16 gegen 15\,\%).
+27\,\%), weil die übrigen Schäden überschätzt werden: Der Gesamt-Best-Estimate liegt im Mittel um 21\,\% zu hoch. Nur bei kleinem Pool (10 Schäden) hilft Satz~\ref{s1} etwas (42 gegen 46\,\%).
+\item \textbf{Ein Abzug behebt das.} Bewertet man die übrigen Schäden mit der Poolquote $V/m$ mal Reserve statt mit $V$, sinkt der Portfoliofehler von Satz~\ref{s1} auf 12\,\%, ohne Verzerrung. Man braucht dafür aber das richtige $\gamma$: Ist es in Wahrheit 0,5, liegt der
+  Best Estimate um 12\,\% zu niedrig, und der Fehler ist etwas größer als ohne Abzug (16 gegen 15\,\%). Rechnet man den Abzug dann mit $V\,(R/m)^{0,5}$, verschwindet die Verzerrung, und der Fehler sinkt auf 11\,\%.
+\item \textbf{Bei $\gamma=1$ geht es auch ganz ohne Sonderschäden.} Bewertet man \emph{alle} Schäden mit der Poolquote mal Reserve, ist der Fehler je Schaden im Basisfall kleiner als bei jedem anderen Verfahren (21\,\%, Satz~\ref{s1} mit Abzug: 34\,\%).
+  Für das Portfolio ist Satz~\ref{s1} mit Abzug besser (12 gegen 16\,\%), weil sich die Fehler der Einzeleinschätzungen teilweise ausgleichen, der Fehler der gemeinsamen Quote nicht. Bei 200 Schäden im Pool ist die Quote auch dort etwas besser (7 gegen 8\,\%),
+  bei 10 Schäden deutlich schlechter (30 gegen 19\,\%). Die Quote gewinnt beim Portfolio auch dann, wenn die Einzeleinschätzungen schlecht sind: bei $\rho=0,6$ (16 gegen 19\,\%), bei falsch angesetztem $\rho$ (15,8 gegen 16,9\,\%) und bei 30\,\% zu hohen Einschätzungen (16 gegen 19\,\%).
+  Sonderschäden lohnen sich mit Abzug also nur bei guten Einschätzungen und nicht zu großem Pool, oder wenn $\gamma$ deutlich unter 1 liegt. Ist $\gamma$ in Wahrheit 0,5, hat sie je Schaden den größten Fehler von allen (57\,\%).
 \item Gilt die Grenze auch für den Pool (Satz~\ref{s2}), verschwindet die Verzerrung ($-0,5\,\%$), und der Portfoliofehler sinkt auf 12\,\%. Die Mischung (Satz~\ref{s3}) erreicht 9\,\%, mischt aber \emph{alle} 20 Schäden und braucht
   dafür 20 Einzeleinschätzungen. Mischt man nur die Schäden über der Grenze aus Satz~\ref{s1}, bleibt der Portfoliofehler bei 26\,\%.
-\item \textbf{Alle Schäden der obersten Klasse einzeln zu schätzen ist für das Portfolio am besten, \emph{solange die Einschätzung unverzerrt ist}} (8 gegen 12\,\% bei Satz~\ref{s2}). Bei kleinen Pools ist der Abstand am größten (10 Schäden: 9 gegen 22\,\%), bei großen Pools
+\item \textbf{Alle Schäden der obersten Klasse einzeln zu schätzen ist im Basisfall für das Portfolio am besten, \emph{solange die Einschätzung unverzerrt ist}} (8 gegen 12\,\% bei Satz~\ref{s2}). Ist sie unsicher ($\rho=0,6$), ist die Mischung nach Satz~\ref{s3} besser (15 gegen 18\,\%). Bei kleinen Pools ist der Abstand zu Satz~\ref{s2} am größten (10 Schäden: 9 gegen 22\,\%), bei großen Pools
   und bei falsch angesetztem $\rho$ verschwindet er. Liegt die Einschätzung systematisch 30\,\% zu hoch, ist es mit 33\,\% Portfoliofehler
 schlechter als keine Sonderschäden (28\,\%); Satz~\ref{s2} kommt dann auf 20\,\%. In diesem Szenario ist auch $\rho$ falsch angesetzt: Mit der Verzerrung beträgt der wahre Fehler 0,49 statt 0,3.
 \item Hängt der Best Estimate nicht von der Reserve ab ($\gamma=0$), schaden Sonderschäden je Schaden. Deshalb sollte man $\gamma$ auf den eigenen Daten prüfen.
@@ -311,15 +315,42 @@ Brutto gesamt & 128,1 & 128,6 & 128,7 & 129,6 & 132,1 & 137,0 & 136,5 & 139,8\\\
 Kopierte Zeilen früherer Jahre haben höhere Zahlungen und heben das Niveau. Füllt man nur die leeren Pools, liegt das Brutto 1,6~Mio.\ unter dem Wert mit unverändertem Pool (129,7~Mio.); das passt in der Richtung zur
 Doppelzählung.
 
-\textbf{Abzug bei unverändertem Pool.} Direkter lässt sich die Doppelzählung unter $\gamma=1$ schätzen: Man vergleicht für die übrigen Schäden der obersten Klasse den Pool-Best-Estimate mit der Poolquote mal Reserve (Tabelle~\ref{tab:abzug}).
+\textbf{Abzug bei unverändertem Pool.} Direkter lässt sich die Doppelzählung schätzen, wenn man $\gamma$ kennt: Man vergleicht für die übrigen Schäden der obersten Klasse den Pool-Best-Estimate mit $V\,(R/m)^\gamma$ (Tabelle~\ref{tab:abzug}; im Code Spalte \texttt{Reserve2BE\_scaled} mal Reserve).
 
 \begin{table}[h]\centering\small\caption{Übrige Schäden der obersten Klasse, Pool unverändert (nominal, ohne Renten, Mio.; Differenzen aus ungerundeten Werten)}\label{tab:abzug}
-\begin{tabular}{lrrrr}\toprule Auswahl & übrige Schäden & Pool & Poolquote $\cdot$ Reserve & Abzug\\\midrule
-Vignette & 14 & 17,6 & 14,3 & 3,2\\ Satz 1 & 13 & 16,1 & 12,3 & 3,9\\ Satz 2 & 12 & 14,7 & 10,5 & 4,1\\\bottomrule\end{tabular}\end{table}
+\begin{tabular}{lrrrrrr}\toprule & & & \multicolumn{2}{c}{$\gamma=1$} & \multicolumn{2}{c}{Abzug bei}\\\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+Auswahl & übrige Schäden & Pool & Quote $\cdot$ Reserve & Abzug & $\gamma=0,8$ & $\gamma=0,5$\\\midrule
+Vignette & 14 & 17,6 & 14,3 & 3,2 & 2,5 & 1,5\\ Satz 1 & 13 & 16,1 & 12,3 & 3,9 & 3,0 & 1,8\\ Satz 2 & 12 & 14,7 & 10,5 & 4,1 & 3,3 & 2,0\\\bottomrule\end{tabular}\end{table}
 
-Mit Satz~\ref{s1} wären also 3,9~Mio.\ abzuziehen, mehr als die 1,6~Mio.\ aus der zusätzlichen Klasse. \textbf{Beides sind grobe Schätzungen}: Die eine hängt an sehr dünnen Pools, die andere an $\gamma=1$; bei $\gamma<1$ ist der Abzug kleiner. Außerdem stammen
+Mit Satz~\ref{s1} wären also je nach $\gamma$ 1,8 bis 3,9~Mio.\ abzuziehen, beim Schätzwert $\hat\gamma=0,79$ etwa 3~Mio. Die zusätzliche Klasse ergab 1,6~Mio. \textbf{Beides sind grobe Schätzungen}: Die eine hängt an sehr dünnen Pools, die andere an $\gamma$. Außerdem stammen
 die Quoten aus den Jahren $d\pm2$, der Pool-Best-Estimate aus dem Jahr $d$. Die 21\,\% aus der Simulation lassen sich nicht übertragen, weil dort die Übergänge zwischen den Klassen fehlen.
 sicr kennt keinen solchen Abzug, man nimmt ihn nach der Simulation am Brutto vor. Für den XL-Anteil müsste man ihn je Schaden rechnen; das haben wir nicht untersucht.
+
+\textbf{Mit Abzug ist die Grenze aus Satz~\ref{s1} nicht mehr optimal.} Der Satz vergleicht die Einzeleinschätzung mit dem festen Wert $V$. Mit Abzug lautet die Alternative $V\,(R/m)^\gamma$, und die wächst mit. Bei bekanntem $\gamma$ hat sie für jede
+Reserve denselben relativen Fehler $\eta_q$, den Schätzfehler der Quote. Für den einzelnen Schaden ist die Einzeleinschätzung dann genau bei $\rho<\eta_q$ besser, \emph{gleich wie groß er ist}. Eine Größengrenze folgt erst wieder daraus, dass man $\gamma$ nicht kennt: Rechnet man proportional,
+während in Wahrheit $\gamma<1$ gilt, überschätzt man um den Faktor $(R/m)^{1-\gamma}$. Bei $\eta_q=0$ ist die Einzeleinschätzung damit besser ab
+\begin{equation} R=m\,(1+\rho)^{1/(1-\gamma)},\label{eq:abzuggrenze}\end{equation}
+bei $\rho=0,3$ und $\gamma=0,8$ also erst ab dem 3,7-Fachen, bei $\gamma=0,5$ ab dem 1,69-Fachen. Satz~\ref{s1} mit Abzug bleibt ein vernünftiger Kompromiss: Er nimmt gerade die Schäden heraus, bei denen ein falsches $\gamma$ am meisten schadet, und nutzt, dass sich Einzelfehler im Portfolio
+ausgleichen. Optimal ist die Kombination aber nicht.
+
+\textbf{Für das Portfolio gibt es dann keine untere Grenze.} Sei $A$ die Summe der Best Estimates aller Schäden, die noch mit der Quote bewertet werden, und $g$ der Best Estimate eines von ihnen. Alle diese Schäden teilen denselben Fehler $\eta_q$ der Quote, ihr
+quadratischer Fehler ist also $\eta_q^2A^2$. Schätzt man den einen Schaden einzeln, unabhängig und unverzerrt, wird daraus $\eta_q^2(A-g)^2+\rho^2g^2$. Das ist kleiner genau für
+\begin{equation} g<\frac{2A\,\eta_q^2}{\eta_q^2+\rho^2}.\label{eq:gewinn}\end{equation}
+Bei bekanntem $\gamma$ ist das eine \emph{obere} Grenze, keine untere. Ist die Quote unsicher und die Einzeleinschätzung gut, liegt sie über allen Schäden: Jede weitere Einzeleinschätzung hilft, und die größten bringen meist am meisten. Ist die Quote genau oder die Einzeleinschätzung
+schlecht, schaden gerade die größten. Tabelle~\ref{tab:anzahl} zeigt das in der Simulation.
+
+\begin{table}[h]\centering\small\caption{Portfoliofehler in \%, wenn die $k$ größten von 20 Schäden einzeln geschätzt werden und der Rest mit $V R/m$}\label{tab:anzahl}
+\begin{tabular}{lrrrrrr}\toprule $k$ & 0 & 1 & 3 & 8 & 12 & 20\\\midrule
+Basisfall & 16,4 & 14,9 & 12,8 & 10,2 & 9,2 & 8,7\\
+Pool mit 10 Schäden & 29,7 & 25,3 & 20,7 & 14,2 & 11,0 & 8,7\\
+Pool mit 200 Schäden & 7,4 & 8,4 & 8,5 & 8,4 & 8,4 & 8,6\\
+Einschätzung unsicher ($\rho=0,6$) & 16,0 & 17,7 & 17,7 & 17,3 & 17,2 & 17,7\\
+Einschätzung 30\,\% zu hoch & 16,3 & 16,2 & 17,5 & 22,1 & 25,7 & 32,2\\
+$\gamma=0,5$ statt 1 & 19,5 & 16,4 & 16,0 & 13,7 & 10,8 & 7,0\\\bottomrule\end{tabular}\end{table}
+
+Wie viele Schäden man einzeln schätzt, ist mit Abzug also eine Frage des Aufwands und der Güte der Einschätzungen, nicht einer optimalen Größe. Satz~\ref{s1} liefert dafür einen brauchbaren Anfang.
+
+In den Beispieldaten sieht man das auch: Setzt man für die Sonderschäden ebenfalls die Poolquote an, ergibt die oberste Klasse bei $\gamma=1$ immer 24,5~Mio.\ (Pool: 22,4), \emph{gleich welche Schäden man auswählt}. Die Auswahl wirkt dann nur noch über die eigenen Quoten der Schadenabteilung.
 
 \textbf{IBNR.} sicr bildet die IBNR-Pools aus den Großschäden ohne Sonderschäden. In den Beispieldaten sinkt der IBNR-Best-Estimate dadurch von 20,1 auf 18,6~Mio. Künftige Spätschäden in Sonderschadengröße
 fehlen dann und brauchen gegebenenfalls einen Zuschlag.
@@ -328,7 +359,8 @@ fehlen dann und brauchen gegebenenfalls einen Zuschlag.
 \begin{itemize}\setlength{\itemsep}{0em}
 \item $\rho$ und $\gamma$ sind die entscheidenden Annahmen. Beide sind auf den Beispieldaten nur grob bestimmbar; $\rho=0,3$ ist eine Setzung, keine Messung.
 \item Bewertet wird der quadratische Fehler, Über- und Unterschätzung zählen also gleich. Für den Best Estimate nach Solvency~II passt das. Wer Unterschätzung schwerer gewichtet, senkt die Grenze.
-\item Der Abzug aus Abschnitt~\ref{sec:wirkung} ist in der Simulation nur dort gut, wo der Best Estimate wirklich proportional zur Reserve ist. Bei $\gamma=0,5$ lohnt er sich nicht.
+\item Der Abzug aus Abschnitt~\ref{sec:wirkung} braucht ein passendes $\gamma$. In der Simulation ist es bekannt, in der Praxis nur grob geschätzt; mit falschem $\gamma$ kann er mehr schaden als nützen.
+\item Bedingung~\eqref{eq:gewinn} setzt bekanntes $\gamma$ und voneinander unabhängige, unverzerrte Einzeleinschätzungen voraus. Sind $\gamma$ oder die Verzerrung unbekannt, haben wir keine optimale Anzahl hergeleitet.
 \item Der Vorteil der Aktenkenntnis ($\tau$) ist nicht gemessen. Er senkt die Grenze, eine schwächere Abhängigkeit von der Reserve ($\gamma<1$) hebt sie.
 \item Die Sätze betrachten das Brutto. Für das Netto deckelt die Priorität den Fehler, für den XL-Anteil verstärkt sie ihn. Eine Grenze eigens für den XL-Anteil wäre ein nächster Schritt.
 \item Satz~\ref{s2} liefert eine Grenze für alle Entwicklungsjahre, weil Reserveklassen in sicr nicht vom Entwicklungsjahr abhängen. Satz~\ref{s1} ist je Entwicklungsjahr verschieden.

@@ -1,0 +1,57 @@
+"scenario","k","portfolio"
+"Basis",0,16.4
+"Basis",1,14.9
+"Basis",2,13.7
+"Basis",3,12.8
+"Basis",5,11.5
+"Basis",8,10.2
+"Basis",12,9.2
+"Basis",20,8.7
+"kleiner Pool",0,29.7
+"kleiner Pool",1,25.3
+"kleiner Pool",2,22.7
+"kleiner Pool",3,20.7
+"kleiner Pool",5,17.6
+"kleiner Pool",8,14.2
+"kleiner Pool",12,11
+"kleiner Pool",20,8.7
+"großer Pool",0,7.4
+"großer Pool",1,8.4
+"großer Pool",2,8.5
+"großer Pool",3,8.5
+"großer Pool",5,8.5
+"großer Pool",8,8.4
+"großer Pool",12,8.4
+"großer Pool",20,8.6
+"Einschätzung unsicher",0,16
+"Einschätzung unsicher",1,17.7
+"Einschätzung unsicher",2,17.9
+"Einschätzung unsicher",3,17.7
+"Einschätzung unsicher",5,17.5
+"Einschätzung unsicher",8,17.3
+"Einschätzung unsicher",12,17.2
+"Einschätzung unsicher",20,17.7
+"Einschätzung +30 %",0,16.3
+"Einschätzung +30 %",1,16.2
+"Einschätzung +30 %",2,16.7
+"Einschätzung +30 %",3,17.5
+"Einschätzung +30 %",5,19.3
+"Einschätzung +30 %",8,22.1
+"Einschätzung +30 %",12,25.7
+"Einschätzung +30 %",20,32.2
+"gamma 0,8",0,16.2
+"gamma 0,8",1,14.1
+"gamma 0,8",2,13.2
+"gamma 0,8",3,12.5
+"gamma 0,8",5,11.4
+"gamma 0,8",8,10.1
+"gamma 0,8",12,8.7
+"gamma 0,8",20,7.7
+"gamma 0,5",0,19.5
+"gamma 0,5",1,16.4
+"gamma 0,5",2,16.1
+"gamma 0,5",3,16
+"gamma 0,5",5,15.4
+"gamma 0,5",8,13.7
+"gamma 0,5",12,10.8
+"gamma 0,5",20,7

@@ -73,13 +73,21 @@ cat("max. Abweichung top_class_value zu sicr(exact):", {
              "analyse/ergebnisse/be_je_schaden.csv", row.names = FALSE)
    max(abs(v[l$Dev_year_since_large[k] + 1, 1] / x[k] - 1)) }, "\n")
 
-# Doppelzählung bei unverändertem Pool: übrige Schäden der obersten Klasse mit dem Pool und proportional zur Reserve (gamma = 1)
-b <- merge(read.csv("analyse/ergebnisse/be_je_schaden.csv"), cand[c("Claim_id", "Reserve2BE_scaled")])
+# Doppelzählung bei unverändertem Pool: übrige Schäden der obersten Klasse mit dem Pool und mit V * (R / m)^gamma
+# (gamma = 1: proportional zur Reserve). Die Auswahl der Sonderschäden bleibt die von gamma = 1.
+b <- read.csv("analyse/ergebnisse/be_je_schaden.csv")
+gammas <- c("1" = 1, "0,8" = 0.8, "0,5" = 0.5)
+by_reserve <- sapply(gammas, function(g) {
+   x <- find_special_claims(ecd, first, last, years, sot, eot, inflation = inflation, gamma = g)
+   b$Reserve * x$Reserve2BE_scaled[match(b$Claim_id, x$Claim_id)]
+})
+cat("Alle Schäden der obersten Klasse (Mio.): Pool", round(sum(b$BE) / 1e6, 1), ", V * (R / m)^gamma:", round(colSums(by_reserve) / 1e6, 1), "\n")
 deduct <- do.call(rbind, lapply(list(vignette = vignette_ids, satz1 = satz1, satz2 = satz2), function(ids) {
    i <- !b$Claim_id %in% ids
-   data.frame(uebrige = sum(i), Pool = sum(b$BE[i]) / 1e6, proportional = sum((b$Reserve * b$Reserve2BE_scaled)[i]) / 1e6)
+   k <- colSums(by_reserve[i, ])[["1"]]; d <- sum(b$BE[i]) - colSums(by_reserve[i, ])
+   data.frame(uebrige = sum(i), Pool = sum(b$BE[i]) / 1e6, proportional = k / 1e6,
+              Abzug = d[["1"]] / 1e6, Abzug_gamma_0.8 = d[["0,8"]] / 1e6, Abzug_gamma_0.5 = d[["0,5"]] / 1e6)
 }))
-deduct$Abzug <- deduct$Pool - deduct$proportional
 deduct <- cbind(Auswahl = rownames(deduct), round(deduct, 1))
 print(deduct, row.names = FALSE); write.csv(deduct, "analyse/ergebnisse/abzug.csv", row.names = FALSE)
 

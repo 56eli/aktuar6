@@ -165,14 +165,16 @@ top_class_value <- function(rows, w, n_classes, start_of_tail, end_of_tail, infl
 #' Verglichen wird jeder Schaden nur mit *anderen* Schäden, weil seine eigene Vergangenheit sonst selbst im Pool liegt.
 #'
 #' @returns data.frame, eine Zeile je Schaden der obersten Klasse, größte Überschreitung zuerst:
-#'   Dev_year (erstes zu simulierendes Jahr), Reserve, Pool_mean, Pool_claims, Own_rows (eigene Zeilen im Vergleichspool),
+#'   Dev_year (erstes zu simulierendes Jahr), Reserve, Pool_mean, Pool_claims, Own_rows (eigene Zeilen in den Vergleichsjahren; nur mit
+#'   keep_own = TRUE im Vergleich enthalten),
 #'   Eta, Limit, Ratio (Reserve / Limit), Thin (Pool trägt nicht, Satz 1b; Limit ist dann m / (1 - rho), also höher als bei
 #'   einem knapp ausreichenden Pool),
 #'   Individual_better (Einzeleinschätzung nach Satz 1 besser als der Pool, gleichbedeutend mit Weight > 1/2; gilt auch für
 #'   kleine Schäden, die der Pool überschätzt, deshalb oft TRUE ohne Reason),
 #'   Reason ("size", "thin pool" oder ""), P_rank, P_pareto,
 #'   Weight (Glaubwürdigkeit Z der Einzeleinschätzung, Satz 3),
-#'   Reserve2BE_pool (Pool-Best-Estimate ohne die eigenen Zeilen / Reserve), Reserve2BE_scaled (Quote der Vergleichsschäden,
+#'   Reserve2BE_pool (Pool-Best-Estimate ohne die eigenen Zeilen / Reserve), Reserve2BE_scaled (Quote der Vergleichsschäden, bei gamma < 1
+#'   an die Reservehöhe angepasst; Grundlage des Abzugs, Abschnitt 7;
 #'   ein Vergleichswert aus demselben Pool, keine unabhängige Einschätzung),
 #'   Reserve2BE_blend (Z * expert_quota + (1 - Z) * Reserve2BE_pool; NA ohne expert_quota).
 find_special_claims <- function(extended_claims_data, first_orig_year, last_orig_year, years_for_pools,
@@ -226,7 +228,7 @@ find_special_claims <- function(extended_claims_data, first_orig_year, last_orig
       z <- if (is.finite(pool_error)) pool_error / (pool_error + (rho * x)^2) else 1
       p <- special_p_values(r, per_claim, classes[top])
       data.frame(Claim_id = id, Dev_year = dev, Reserve = r, Pool_mean = m, Pool_claims = length(per_claim),
-                 Own_rows = nrow(near) - nrow(others), Eta = eta, Limit = limit, Ratio = r / limit, Thin = thin,
+                 Own_rows = sum(near$Claim_id == id), Eta = eta, Limit = limit, Ratio = r / limit, Thin = thin,
                  Individual_better = z > 0.5,
                  Reason = if (!is.na(limit) && r > limit) "size" else if (thin) "thin pool" else "",
                  P_rank = p[["rank"]], P_pareto = p[["pareto"]], Weight = z,

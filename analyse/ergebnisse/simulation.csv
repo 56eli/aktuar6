@@ -11,6 +11,8 @@
 "Basis","satz1_mischung",45.4,26.15,17.06,15.61,0.39
 "Basis","satz1_abzug",34.09,12.36,0.22,15.61,0.55
 "Basis","beidseitig",36.98,8.92,-1.01,73.06,0.51
+"Basis","satz1_abzug_gamma",34.09,12.36,0.22,15.61,0.55
+"Basis","alle_proportional",20.61,16.37,0.59,0,0.43
 "kleiner Pool","kein",91.79,45.82,0.54,0,0.97
 "kleiner Pool","alle",38.33,8.62,0.16,100,0.4
 "kleiner Pool","maximum",61.83,42.02,16.87,9.14,0.98
@@ -23,6 +25,8 @@
 "kleiner Pool","satz1_mischung",56.26,41.47,18.41,21.8,1.03
 "kleiner Pool","satz1_abzug",38.23,18.71,-0.01,21.8,0.46
 "kleiner Pool","beidseitig",37.96,9.8,-1.73,82.08,0.41
+"kleiner Pool","satz1_abzug_gamma",38.23,18.71,-0.01,21.8,0.46
+"kleiner Pool","alle_proportional",38.56,30.42,1.11,0,0.86
 "großer Pool","kein",81.61,20.42,-0.22,0,0.83
 "großer Pool","alle",37.97,8.54,-0.2,100,0.42
 "großer Pool","maximum",70.4,18.28,2.66,0.51,0.63
@@ -35,6 +39,8 @@
 "großer Pool","satz1_mischung",41.74,19.71,16.01,13.7,0.3
 "großer Pool","satz1_abzug",31.25,8.38,-0.22,13.7,0.52
 "großer Pool","beidseitig",35.41,8.31,-0.49,68.42,0.45
+"großer Pool","satz1_abzug_gamma",31.25,8.38,-0.22,13.7,0.52
+"großer Pool","alle_proportional",9.25,7.32,-0.06,0,0.16
 "schwerer Tail","kein",100.61,32.07,0.95,0,0.65
 "schwerer Tail","alle",41.49,9.41,-0.24,100,0.42
 "schwerer Tail","maximum",81.17,29.07,9.65,2.24,0.52
@@ -47,6 +53,8 @@
 "schwerer Tail","satz1_mischung",56.11,33.05,24.37,18.62,0.38
 "schwerer Tail","satz1_abzug",38.44,12.18,-0.42,18.62,0.45
 "schwerer Tail","beidseitig",40.44,9.49,-1.46,83.46,0.43
+"schwerer Tail","satz1_abzug_gamma",38.44,12.18,-0.42,18.62,0.45
+"schwerer Tail","alle_proportional",24.14,17.62,0.08,0,0.68
 "leichter Tail","kein",56.02,20.54,-0.49,0,0.79
 "leichter Tail","alle",34.52,7.72,0.22,100,0.38
 "leichter Tail","maximum",40.62,18.37,5.05,2.54,0.4
@@ -59,6 +67,8 @@
 "leichter Tail","satz1_mischung",32.82,18.52,9,11.88,0.33
 "leichter Tail","satz1_abzug",26.6,12,0.05,11.88,0.5
 "leichter Tail","beidseitig",30.87,9.1,-0.01,52.66,0.43
+"leichter Tail","satz1_abzug_gamma",26.6,12,0.05,11.88,0.5
+"leichter Tail","alle_proportional",15.99,14.21,-0.1,0,0.26
 "gamma 0,5","kein",33.03,15.25,-0.15,0,0.2
 "gamma 0,5","alle",31.26,6.91,0.03,100,0.14
 "gamma 0,5","maximum",28.63,14.52,2.71,2.56,0.17
@@ -71,6 +81,8 @@
 "gamma 0,5","satz1_mischung",24.35,14.34,6.42,14.58,0.16
 "gamma 0,5","satz1_abzug",26.21,15.92,-11.72,14.58,0.16
 "gamma 0,5","beidseitig",27.56,7.2,-1.39,69.25,0.15
+"gamma 0,5","satz1_abzug_gamma",21.49,10.78,-0.07,14.58,0.19
+"gamma 0,5","alle_proportional",56.76,20.01,1.28,0,0.78
 "gamma 0","kein",12.57,12.57,-0.2,0,0.15
 "gamma 0","alle",29.82,6.62,0.03,100,0.1
 "gamma 0","maximum",13.23,12.33,-0.21,2.39,0.14
@@ -83,6 +95,8 @@
 "gamma 0","satz1_mischung",14.28,11.46,-0.18,14.24,0.13
 "gamma 0","satz1_abzug",33.37,23.36,-20.01,14.24,0.11
 "gamma 0","beidseitig",25.75,6.95,-0.08,68.92,0.1
+"gamma 0","satz1_abzug_gamma",16.14,11.11,-0.17,14.24,0.13
+"gamma 0","alle_proportional",85.25,25.86,1.06,0,0.98
 "Einschätzung unsicher","kein",82.66,27.11,-0.26,0,0.8
 "Einschätzung unsicher","alle",80.32,18.47,0.4,100,2.95
 "Einschätzung unsicher","maximum",75.26,25.74,7.93,2.37,3.1
@@ -95,6 +109,8 @@
 "Einschätzung unsicher","satz1_mischung",62.23,24.82,7.86,4.48,1.53
 "Einschätzung unsicher","satz1_abzug",60.11,18.66,0.07,4.48,3.91
 "Einschätzung unsicher","beidseitig",69.96,18,-2.22,36.88,3.36
+"Einschätzung unsicher","satz1_abzug_gamma",60.11,18.66,0.07,4.48,3.91
+"Einschätzung unsicher","alle_proportional",20,15.85,-0.29,0,0.4
 "Einschätzung +30 %","kein",83.9,27.85,0.91,0,0.82
 "Einschätzung +30 %","alle",63.98,32.63,30.1,100,0.77
 "Einschätzung +30 %","maximum",68.88,27.06,12.34,2.38,0.75
@@ -107,6 +123,8 @@
 "Einschätzung +30 %","satz1_mischung",52.44,33.06,25.82,15.33,0.66
 "Einschätzung +30 %","satz1_abzug",54.5,19.41,11.15,15.33,0.91
 "Einschätzung +30 %","beidseitig",59.58,25.03,21.12,73.15,0.83
+"Einschätzung +30 %","satz1_abzug_gamma",54.5,19.41,11.15,15.33,0.91
+"Einschätzung +30 %","alle_proportional",20.48,16.28,0.63,0,0.42
 "rho falsch (0,3 statt 0,6)","kein",84.52,27.43,-0.37,0,0.86
 "rho falsch (0,3 statt 0,6)","alle",76.42,17.11,-0.03,100,1.15
 "rho falsch (0,3 statt 0,6)","maximum",70.69,24.95,8.05,2.43,0.97
@@ -119,3 +137,5 @@
 "rho falsch (0,3 statt 0,6)","satz1_mischung",63.09,27.2,16.59,15.28,1
 "rho falsch (0,3 statt 0,6)","satz1_abzug",63.9,16.94,-0.2,15.28,1.36
 "rho falsch (0,3 statt 0,6)","beidseitig",70.52,16.03,-1.05,73.02,1.24
+"rho falsch (0,3 statt 0,6)","satz1_abzug_gamma",63.9,16.94,-0.2,15.28,1.36
+"rho falsch (0,3 statt 0,6)","alle_proportional",20.23,15.76,-0.3,0,0.49
