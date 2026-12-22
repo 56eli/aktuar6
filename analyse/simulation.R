@@ -25,7 +25,12 @@ one <- function(n, alpha, gamma, rho, bias, rho_used) {
    est$satz2 <- ifelse(r >= u2, s, mean(y[rp < u2]))
    pick$satz2 <- r >= u2
    est$satz3 <- z * s + (1 - z) * v
-   pick$satz3 <- rep(NA, N)
+   pick$satz3 <- rep(NA, N)                  # mischt alle N Schäden, braucht also N Einzeleinschätzungen
+   # Varianten von Satz 1 bei unverändertem Pool
+   est$satz1_mischung <- ifelse(pick$satz1, z * s + (1 - z) * v, v)   # nur die Schäden über der Grenze mischen
+   est$satz1_abzug <- ifelse(pick$satz1, s, v * r / m)                # übrige proportional zur Reserve (Abzug, Abschnitt 7)
+   est$beidseitig <- ifelse(z > .5, s, v)                             # auch kleine Schäden einzeln, wenn der Pool schlechter ist
+   pick$satz1_mischung <- pick$satz1_abzug <- pick$satz1; pick$beidseitig <- z > .5
    k <- names(est)
    c(sapply(k, function(i) mean((est[[i]] - g)^2)),          # Fehler je Schaden
      sapply(k, function(i) sum(est[[i]] - g)^2),             # Fehler des Portfolios
@@ -45,7 +50,7 @@ sims <- 4000
 res <- parallel::mclapply(seq_len(nrow(scen)), function(i) {
    set.seed(100 + i); a <- scen[i, ]
    x <- replicate(sims, one(a$n, a$alpha, a$gamma, a$rho, a$bias, a$used))
-   k <- 9; nm <- rownames(x)[1:k]; mu <- rowMeans(x)
+   k <- (nrow(x) - 2) / 4; nm <- rownames(x)[1:k]; mu <- rowMeans(x)
    g <- mu[4 * k + 1]
    # Fehler in Prozent des mittleren Best Estimates je Schaden bzw. des Portfolios
    data.frame(scenario = a$name, method = nm,

@@ -54,6 +54,9 @@ if (requireNamespace("sicr", quietly = TRUE)) {
    same(f$Reserve2BE_blend[i], f$Weight[i] * .8 + (1 - f$Weight[i]) * f$Reserve2BE_pool[i])
    same(f$Reserve2BE_scaled, f$Reserve2BE_pool * f$Reserve / f$Pool_mean)
    same(f$Limit[i], f$Pool_mean[i] * limit_factor(.3, f$Eta[i]))
+   # Individual_better ist das Kriterium aus Satz 1, für große wie kleine Schäden
+   x <- f$Reserve / f$Pool_mean
+   stopifnot(identical(f$Individual_better, (x - 1)^2 + f$Eta^2 > .09 * x^2), all(f$Individual_better[f$Reason != ""]))
    stopifnot(sum(is.na(f$Reserve2BE_blend)) == 18, identical(f$Thin, f$Eta > max_eta(.3)))
 } else cat("sicr fehlt: Beispieldaten nicht geprüft\n")
 cat("Alle Tests bestanden\n")

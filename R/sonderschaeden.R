@@ -158,13 +158,18 @@ top_class_value <- function(rows, w, n_classes, start_of_tail, end_of_tail, infl
 #'   auch auf Limit, Reason und Weight.
 #' @param expert_quota benannter Vektor (Claim_id) mit der Quote Best Estimate / Reserve aus der Einzeleinschätzung,
 #'   nur für Reserve2BE_blend.
-#' @param n_boot Zahl der Bootstrap-Ziehungen (ganze Schäden) für eta, mindestens 2.
+#' @param n_boot Zahl der Bootstrap-Ziehungen (ganze Schäden) für eta, mindestens 2. Liegt Eta nahe an max_eta(rho), hängt
+#'   Thin von der Ziehung ab; dann mehrere seed vergleichen.
+#' @param keep_own TRUE lässt die eigenen früheren Zeilen im Vergleich, nur zur Kontrolle.
 #'
 #' Verglichen wird jeder Schaden nur mit *anderen* Schäden, weil seine eigene Vergangenheit sonst selbst im Pool liegt.
 #'
 #' @returns data.frame, eine Zeile je Schaden der obersten Klasse, größte Überschreitung zuerst:
 #'   Dev_year (erstes zu simulierendes Jahr), Reserve, Pool_mean, Pool_claims, Own_rows (eigene Zeilen im Vergleichspool),
-#'   Eta, Limit, Ratio (Reserve / Limit), Thin (Pool trägt nicht, Satz 1b; Limit ist dann m / (1 - rho)),
+#'   Eta, Limit, Ratio (Reserve / Limit), Thin (Pool trägt nicht, Satz 1b; Limit ist dann m / (1 - rho), also höher als bei
+#'   einem knapp ausreichenden Pool),
+#'   Individual_better (Einzeleinschätzung nach Satz 1 besser als der Pool, gleichbedeutend mit Weight > 1/2; gilt auch für
+#'   kleine Schäden, die der Pool überschätzt, deshalb oft TRUE ohne Reason),
 #'   Reason ("size", "thin pool" oder ""), P_rank, P_pareto,
 #'   Weight (Glaubwürdigkeit Z der Einzeleinschätzung, Satz 3),
 #'   Reserve2BE_pool (Pool-Best-Estimate ohne die eigenen Zeilen / Reserve), Reserve2BE_scaled (Quote der Vergleichsschäden,
@@ -172,7 +177,7 @@ top_class_value <- function(rows, w, n_classes, start_of_tail, end_of_tail, infl
 #'   Reserve2BE_blend (Z * expert_quota + (1 - Z) * Reserve2BE_pool; NA ohne expert_quota).
 find_special_claims <- function(extended_claims_data, first_orig_year, last_orig_year, years_for_pools,
                                 start_of_tail, end_of_tail, rho = 0.3, gamma = 1, window = 2,
-                                inflation = 0, expert_quota = NULL, n_boot = 200, seed = 1) {
+                                inflation = 0, expert_quota = NULL, n_boot = 200, seed = 1, keep_own = FALSE) {
    if (n_boot < 2) stop("n_boot must be at least 2")
    classes <- attr(extended_claims_data, "reserve_classes")
    if (is.null(classes)) stop("extended_claims_data must come from prepare_data()")
@@ -205,11 +210,11 @@ find_special_claims <- function(extended_claims_data, first_orig_year, last_orig
       r <- now$Ind_cl_reserve[i]
       dev <- now$Dev_year_since_large[i] + 1
       near <- in_top[abs(in_top$d - min(dev, start_of_tail)) <= window, ]
-      others <- near[near$Claim_id != id, ]
+      others <- near[keep_own | near$Claim_id != id, ]
       others <- others[order(abs(others$d - min(dev, start_of_tail))), ]
       per_claim <- others$Ind_entry_cl_reserve[!duplicated(others$Claim_id)]
 
-      value <- top_class_value(rows, w * (rows$Claim_id != id), top + 1, start_of_tail, end_of_tail, inflation)[dev, ]
+      value <- top_class_value(rows, w * (keep_own | rows$Claim_id != id), top + 1, start_of_tail, end_of_tail, inflation)[dev, ]
       v <- value[1]
       eta <- if (v > 0) stats::sd(value[-1]) / v else Inf
       m <- if (nrow(others) > 0) mean(others$Ind_entry_cl_reserve^max(gamma, 1e-6))^(1 / max(gamma, 1e-6)) else NA
@@ -222,6 +227,7 @@ find_special_claims <- function(extended_claims_data, first_orig_year, last_orig
       p <- special_p_values(r, per_claim, classes[top])
       data.frame(Claim_id = id, Dev_year = dev, Reserve = r, Pool_mean = m, Pool_claims = length(per_claim),
                  Own_rows = nrow(near) - nrow(others), Eta = eta, Limit = limit, Ratio = r / limit, Thin = thin,
+                 Individual_better = z > 0.5,
                  Reason = if (!is.na(limit) && r > limit) "size" else if (thin) "thin pool" else "",
                  P_rank = p[["rank"]], P_pareto = p[["pareto"]], Weight = z,
                  Reserve2BE_pool = v / r, Reserve2BE_scaled = v * x / r,
